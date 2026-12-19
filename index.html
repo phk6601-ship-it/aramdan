@@ -1214,7 +1214,7 @@
         <button type="button" class="teacher-entry-btn" id="teacherEntryBtn" style="display:none;" onclick="openPinModal()">
           🔒 지도교사 모드로 입장 (위치 전송)
         </button>
-        <div class="version-foot">강북초 아람단 실시간 안내 v3.0</div>
+        <div class="version-foot" id="versionFoot" style="display:none;">강북초 아람단 실시간 안내 v3.0</div>
       </div>
     </section>
 
@@ -2173,6 +2173,7 @@
     // Boot
     if (IS_TEACHER_URL) {
       document.getElementById("teacherEntryBtn").style.display = "block";
+      document.getElementById("versionFoot").style.display = "block";
     }
     restoreSession();
     if (IS_TEACHER_URL && !currentUser) {
