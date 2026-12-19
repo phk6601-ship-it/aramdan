@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F4F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="강북초 아람단 캠프" />
+  <title>2026 강북초 아람단 Happy&amp;Dream 겨울캠프</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233182F6'/%3E%3Cpath d='M32 14 L46 44 H18 Z' fill='%23FFFFFF' opacity='0.95'/%3E%3Ccircle cx='32' cy='27' r='4' fill='%233182F6'/%3E%3C/svg%3E" />
+
+  <!-- Firebase Compat SDK (실시간 위치·1:1 문의 동기화용) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #F2F4F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F9FAFB;
+      --blue: #3182F6;
+      --blue-dark: #1B64DA;
+      --blue-soft: #E8F3FF;
+      --green: #00B074;
+      --green-soft: #E8FAF2;
+      --amber: #F59E0B;
+      --amber-soft: #FEF6E7;
+      --red: #F04452;
+      --red-soft: #FFECEE;
+      --text: #191F28;
+      --text-sub: #4E5968;
+      --text-muted: #8B95A1;
+      --border: #E5E8EB;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-card: 0 2px 14px rgba(25, 31, 40, 0.04);
+      --shadow-float: 0 12px 32px rgba(25, 31, 40, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E5E8EB;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-frame {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ========================
+       IOS TOP NOTIFICATION BANNER
+       ======================== */
+    .push-banner {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 28px);
+      max-width: 448px;
+      z-index: 200;
+      background: rgba(25, 31, 40, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      border-radius: 20px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .push-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .push-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .push-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .push-time {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      font-weight: 500;
+    }
+
+    .push-body {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* ========================
+       LOGIN SCREEN (TOSS STYLE)
+       ======================== */
+    .login-screen {
+      min-height: 100dvh;
+      background: var(--surface);
+      padding: calc(36px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .login-h1 {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.32;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .login-sub {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      margin: 10px 0 28px;
+    }
+
+    .toss-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .toss-input {
+      width: 100%;
+      padding: 16px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .toss-input:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(49, 130, 246, 0.12);
+    }
+
+    .login-error {
+      margin-top: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--red);
+      min-height: 20px;
+    }
+
+    .btn-toss {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-toss:active { transform: scale(0.985); }
+
+    .btn-toss.primary {
+      background: var(--blue);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .btn-toss.primary:hover { background: var(--blue-dark); }
+
+    .btn-toss.soft {
+      background: var(--bg);
+      color: var(--text-sub);
+    }
+
+    .login-info-card {
+      margin-top: 22px;
+      background: var(--bg);
+      border-radius: 18px;
+      padding: 15px 16px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .login-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .login-info-row strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .teacher-entry-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* ========================
+       MAIN APP SHELL
+       ======================== */
+    .main-shell {
+      display: none;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    .main-shell.visible {
+      display: block;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(242, 244, 246, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: calc(12px + var(--safe-top)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      min-width: 0;
+    }
+
+    .header-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .user-pill.teacher {
+      background: #191F28;
+      border-color: #191F28;
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 6px 16px 24px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    /* LIVE LOCATION CARD */
+    .live-card {
+      background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 22px 20px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .live-card::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(49, 130, 246, 0.32), transparent 70%);
+      pointer-events: none;
+    }
+
+    .live-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .live-updated {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 600;
+    }
+
+    .live-place {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .live-msg {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.86);
+      margin: 8px 0 0;
+      line-height: 1.48;
+    }
+
+    .live-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .live-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .live-btn.blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .live-btn.glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    /* 7-STEP JOURNEY BAR */
+    .journey-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .j-step {
+      text-align: center;
+      position: relative;
+    }
+
+    .j-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #E5E8EB;
+      margin: 0 auto 6px;
+      transition: all 0.2s ease;
+    }
+
+    .j-step.passed .j-dot { background: #93C5FD; }
+    .j-step.current .j-dot {
+      background: var(--blue);
+      transform: scale(1.28);
+      box-shadow: 0 0 0 4px var(--blue-soft);
+    }
+
+    .j-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .j-step.current .j-label { color: var(--blue); }
+
+    /* STATUS GREEN CARD (사전 안전지도 완료) */
+    .done-banner {
+      background: var(--green-soft);
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .done-check {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .done-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #066C48;
+    }
+
+    .done-sub {
+      font-size: 12.5px;
+      color: #1A7F5A;
+      margin-top: 1px;
+    }
+
+    /* TIMELINE LOG */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .log-dot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 5px;
+    }
+
+    .log-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .log-item:not(:first-child) .log-dot {
+      background: #CBD5E1;
+    }
+
+    .log-body {
+      flex: 1;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .log-place {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .log-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .log-msg {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* QUICK CONTACT ROW */
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .icon-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .circle-action {
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .circle-action.call { background: var(--blue-soft); color: var(--blue); }
+    .circle-action.sms { background: var(--bg); color: var(--text-sub); }
+
+    /* SEGMENTED CONTROL (APPLE STYLE) */
+    .segmented {
+      background: #E5E8EB;
+      padding: 4px;
+      border-radius: 15px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .sched-row {
+      display: flex;
+      gap: 12px;
+      padding: 13px 12px;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+    }
+
+    .sched-row.now {
+      background: var(--blue-soft);
+      border-color: #BFDBFE;
+    }
+
+    .sched-time {
+      width: 56px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .sched-row.now .sched-time { color: var(--blue); }
+
+    .sched-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sched-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .now-tag {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* CHECKLIST */
+    .soft-notice {
+      background: var(--blue-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      color: #1B4D9E;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .soft-notice strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 3px;
+      color: var(--blue-dark);
+    }
+
+    .progress-bar {
+      height: 9px;
+      background: #EDF0F4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      transition: all 0.15s ease;
+    }
+
+    .check-row.done .check-circle {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .check-row.done .check-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .check-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 1:1 INQUIRY CHAT */
+    .textarea-toss {
+      width: 100%;
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .textarea-toss:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .inq-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid transparent;
+    }
+
+    .inq-card.unanswered {
+      border-color: #FECDD3;
+      background: #FFFDFD;
+    }
+
+    .inq-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inq-who {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .inq-status {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .inq-status.wait { background: var(--red-soft); color: var(--red); }
+    .inq-status.replied { background: var(--green-soft); color: var(--green); }
+
+    .inq-q {
+      font-size: 14.5px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .inq-reply-box {
+      margin-top: 12px;
+      background: var(--blue-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .inq-reply-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .inq-reply-text {
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .quick-chip:active { background: var(--blue-soft); color: var(--blue); }
+
+    /* TEACHER ADMIN PANEL */
+    .spot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .spot-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .spot-btn.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .spot-day {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .spot-btn.selected .spot-day { color: var(--blue); }
+
+    .spot-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sync-pill.live { background: var(--green-soft); color: #066C48; }
+    .sync-pill.local { background: var(--amber-soft); color: #925500; }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(229, 232, 235, 0.8);
+      display: flex;
+      padding: 7px 8px calc(7px + var(--safe-bottom));
+      z-index: 60;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 2px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active { color: var(--text); }
+    .nav-item.active svg { stroke: var(--blue); }
+
+    .unread-badge {
+      position: absolute;
+      top: 1px;
+      right: calc(50% - 20px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .unread-badge.show { display: flex; }
+
+    /* MODAL (PIN / LOGOUT) */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 31, 40, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 22px 22px calc(24px + var(--safe-bottom));
+      animation: sheetUp 0.22s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D1D6DB;
+      margin: 0 auto 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(92px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 180;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+
+    <!-- iOS Style Top Live Notification Banner -->
+    <div class="push-banner" id="pushBanner" onclick="hidePushBanner()">
+      <div class="push-icon" id="pushIcon">📍</div>
+      <div style="flex:1; min-width:0;">
+        <div class="push-title">
+          <span id="pushTitle">실시간 캠프 알림</span>
+          <span class="push-time">방금 전</span>
+        </div>
+        <div class="push-body" id="pushBody">현재 위치가 업데이트되었습니다.</div>
+      </div>
+    </div>
+
+    <!-- =========================
+         1. LOGIN SCREEN
+         ========================= -->
+    <section id="loginScreen" class="login-screen">
+      <div>
+        <div class="login-badge">✨ 대구강북초등학교 · 7호차</div>
+        <h1 class="login-h1">2026 아람단 겨울캠프<br/>실시간 안내</h1>
+        <p class="login-sub">Happy&amp;Dream 2박 3일 캠프 현황과<br/>선생님 1:1 문의를 간편하게 확인하세요.</p>
+
+        <form id="loginForm" autocomplete="off">
+          <label class="toss-label" for="studentNameInput">참가 학생 이름</label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="toss-input"
+            placeholder="예: 홍길동"
+            inputmode="text"
+            required
+          />
+          <div class="login-error" id="loginError"></div>
+          <button type="submit" class="btn-toss primary">입장하기</button>
+        </form>
+
+        <div class="login-info-card">
+          <div class="login-info-row"><span>캠프 기간</span><strong>12월 27일(일) ~ 29일(화)</strong></div>
+          <div class="login-info-row"><span>출발 집결</span><strong>12/27(일) 07:40 학교 정문 앞</strong></div>
+          <div class="login-info-row"><span>귀가 예정</span><strong>12/29(화) 19:00경 학교 정문</strong></div>
+          <div class="login-info-row"><span>인솔 교사</span><strong>박홍균 (053-233-3730)</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="teacher-entry-btn" onclick="openPinModal()">
+          🔒 지도교사 모드로 입장 (위치 전송 · 문의 답변)
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================
+         2. MAIN APP SHELL
+         ========================= -->
+    <div id="mainShell" class="main-shell">
+      <header class="app-header">
+        <div class="header-left">
+          <div class="header-sub">
+            <span>강북초 아람단 · 7호차</span>
+            <span id="headerSyncDot"></span>
+          </div>
+          <div class="header-title">Happy&amp;Dream 겨울캠프</div>
+        </div>
+        <button class="user-pill" id="userPill" onclick="openAccountSheet()">
+          <span id="userPillText">학생</span>
+        </button>
+      </header>
+
+      <!-- TAB: HOME (LIVE STATUS) -->
+      <main id="pane-home" class="tab-pane active">
+        <section class="live-card">
+          <div class="live-top">
+            <span class="live-pill"><span class="pulse-dot"></span> 실시간 현황</span>
+            <span class="live-updated" id="liveTime">업데이트 대기</span>
+          </div>
+          <h2 class="live-place" id="livePlace">출발 준비 중 (강북초)</h2>
+          <p class="live-msg" id="liveMsg">12월 27일(일) 아침 07:40까지 학교 정문 앞으로 모여주세요. 출발 후 실시간 위치를 계속 안내해 드립니다.</p>
+          <div class="live-actions">
+            <a class="live-btn blue" id="liveMapBtn" href="https://www.google.com/maps/search/?api=1&query=대구강북초등학교" target="_blank" rel="noopener noreferrer">🗺️ 지도에서 보기</a>
+            <button class="live-btn glass" onclick="switchTab('inquiry')">💬 선생님께 문의</button>
+          </div>
+        </section>
+
+        <!-- 7-Step Journey Progress -->
+        <div class="card" style="padding:18px 16px;">
+          <div class="card-header" style="margin-bottom:10px;">
+            <h3 class="card-title" style="font-size:15px;">🚌 2박 3일 여정 현황</h3>
+            <span id="journeyDayBadge" style="font-size:12px; font-weight:800; color:var(--blue); background:var(--blue-soft); padding:4px 10px; border-radius:999px;">출발 전</span>
+          </div>
+          <div class="journey-wrap" id="journeyBar"></div>
+        </div>
+
+        <!-- Pre-camp Safety Briefing Completed -->
+        <div class="done-banner">
+          <div class="done-check">✓</div>
+          <div>
+            <div class="done-title">사전 안전지도 완료됨</div>
+            <div class="done-sub">12월 22일(화) 6학년 3반 사전 안전교육을 모두 마쳤습니다.</div>
+          </div>
+        </div>
+
+        <!-- Quick Contact -->
+        <div class="contact-card">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted);">인솔책임교사 · 긴급연락</div>
+            <div style="font-size:15.5px; font-weight:800; margin-top:2px;">박홍균 선생님</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:1px;">053-233-3730 (휴대폰 자동연결)</div>
+          </div>
+          <div class="icon-btn-group">
+            <a href="tel:0532333730" class="circle-action call">📞 전화</a>
+            <a href="sms:0532333730" class="circle-action sms">✉️ 문자</a>
+          </div>
+        </div>
+
+        <!-- Movement Timeline History -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📍 실시간 이동 기록</h3>
+            <span style="font-size:12px; color:var(--text-muted);" id="logCount">총 1건</span>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </main>
+
+      <!-- TAB: SCHEDULE -->
+      <main id="pane-schedule" class="tab-pane">
+        <div class="segmented" id="daySegment">
+          <button class="seg-btn active" onclick="selectSchedDay(0)">1일차 (27일)</button>
+          <button class="seg-btn" onclick="selectSchedDay(1)">2일차 (28일)</button>
+          <button class="seg-btn" onclick="selectSchedDay(2)">3일차 (29일)</button>
+        </div>
+
+        <div class="card" id="schedCard"></div>
+
+        <div class="card" style="background:var(--surface-soft); box-shadow:none; border:1px solid var(--border);">
+          <div style="font-size:14px; font-weight:800; margin-bottom:6px;">🛡️ 안전관리 안내</div>
+          <div style="font-size:13px; color:var(--text-sub); line-height:1.58;">
+            • 사전답사를 통해 프로그램 운영 및 안전사항을 체크했습니다.<br/>
+            • 한국청소년대구연맹 안전관리매뉴얼에 맞춰 예방수칙을 준수합니다.<br/>
+            • 연맹 자원봉사자(큰언니) 선생님들이 전 일정 학생들과 동행합니다.<br/>
+            • <strong>귀가 안내:</strong> 29일(화) 19:00경 학교 정문 도착 예정 (도착 약 30분 전 학생이 부모님께 전화·문자 연락)
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB: PACKING LIST -->
+      <main id="pane-prep" class="tab-pane">
+        <div class="soft-notice">
+          <strong>🎒 꼭 모든 항목을 다 준비하실 필요는 없어요</strong>
+          아래 목록은 겨울철 야외 체험을 위한 권장 준비물입니다. 아이에게 필요한 물품 위주로 가볍게 챙겨주시면 충분합니다. (단, <strong>1일차 점심 매식비</strong>와 <strong>방한복·운동화</strong>는 꼭 챙겨주세요!)
+        </div>
+
+        <div class="done-banner">
+          <div class="done-check">✓</div>
+          <div>
+            <div class="done-title">사전 안전지도 완료됨 (12/22 화)</div>
+            <div class="done-sub">집결 시간(27일 07:40 학교 정문)만 맞춰서 보내주세요.</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px 18px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <span style="font-size:14.5px; font-weight:800;">내 준비물 체크</span>
+            <span id="prepStats" style="font-size:13.5px; font-weight:800; color:var(--blue);">0 / 16</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="prepBar" style="width:0%"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+            단원 복장: 방한복(패딩) + 단복 또는 아람 조끼 + 스카프(청건) · 자유복장+방한복 참가 가능
+          </div>
+        </div>
+
+        <div id="prepList"></div>
+      </main>
+
+      <!-- TAB: 1:1 INQUIRY -->
+      <main id="pane-inquiry" class="tab-pane">
+        <!-- Parent Write Box (Hidden in Teacher Mode) -->
+        <div class="card" id="parentInqComposer">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title">💬 선생님께 1:1 비공개 문의</h3>
+            <span style="font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-soft); padding:4px 9px; border-radius:999px;">🔒 비공개</span>
+          </div>
+          <p style="font-size:13px; color:var(--text-sub); margin:0 0 12px;">
+            복용 약, 멀미, 컨디션 등 궁금한 점을 남겨주시면 <strong>박홍균 선생님과 본인만</strong> 볼 수 있으며 휴식·이동 시간에 답변드립니다.
+          </p>
+          <textarea id="inqInput" class="textarea-toss" placeholder="예: 점심 식사 후 감기약 복용 부탁드립니다. / 아이 컨디션은 괜찮은가요?"></textarea>
+          <button type="button" class="btn-toss primary" style="margin-top:10px;" onclick="submitInquiry()">선생님께 전송하기</button>
+        </div>
+
+        <!-- Teacher Inquiry Header (Only in Teacher Mode) -->
+        <div class="card" id="teacherInqHeader" style="display:none; background:#191F28; color:#fff;">
+          <div class="card-header" style="margin-bottom:6px;">
+            <h3 class="card-title" style="color:#fff;">📩 학부모 1:1 문의함</h3>
+            <span id="teacherUnansweredPill" style="font-size:12px; font-weight:800; background:var(--red); color:#fff; padding:4px 10px; border-radius:999px;">미답변 0건</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:rgba(255,255,255,0.78);">
+            미답변 문의가 맨 위에 표시됩니다. 빠른 답변 버튼을 눌러 3초 만에 답장해 보세요.
+          </p>
+        </div>
+
+        <div id="inquiryList"></div>
+      </main>
+
+      <!-- TAB: TEACHER ADMIN (Only visible in Teacher Mode) -->
+      <main id="pane-admin" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📡 실시간 위치 · 현황 전송</h3>
+            <span class="sync-pill local" id="adminSyncBadge">미리보기 모드</span>
+          </div>
+          <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">
+            거점을 고르거나 한 줄 안내를 입력해 전송하면, 학부모님 화면에 실시간 위치와 알림 배너가 바로 뜹니다.
+          </p>
+
+          <div class="spot-grid" id="spotGrid"></div>
+
+          <label class="toss-label" for="customPlaceInput">현재 위치명 (직접 수정 가능)</label>
+          <input type="text" id="customPlaceInput" class="toss-input" style="padding:12px 14px; font-size:15px; margin-bottom:10px;" placeholder="예: 추풍령휴게소 도착" />
+
+          <label class="toss-label" for="customMsgInput">학부모님께 보낼 한 줄 근황</label>
+          <textarea id="customMsgInput" class="textarea-toss" style="min-height:76px;" placeholder="예: 아이들 모두 안전하게 도착해 화장실 다녀온 뒤 점심 식사 중입니다!"></textarea>
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn-toss soft" style="flex:1; padding:13px; font-size:14px;" onclick="attachCurrentGPS()">📍 내 GPS 1회 첨부</button>
+            <button type="button" class="btn-toss primary" style="flex:1.4; margin-top:0; padding:13px; font-size:14.5px;" onclick="broadcastLocation()">학부모에게 전송</button>
+          </div>
+          <div id="gpsStatus" style="font-size:12px; color:var(--blue); font-weight:700; margin-top:8px;"></div>
+        </div>
+
+        <div class="card" style="background:var(--surface-soft); border:1px solid var(--border); box-shadow:none;">
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">👥 참가 단원 명단 (강북초 12명)</div>
+          <div style="font-size:12.5px; color:var(--text-sub); line-height:1.7;" id="adminRosterList"></div>
+        </div>
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR -->
+      <nav class="bottom-bar" id="bottomBar">
+        <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+          <svg viewBox="0 0 24 24"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>실시간</span>
+        </button>
+        <button class="nav-item" data-tab="schedule" onclick="switchTab('schedule')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>일정표</span>
+        </button>
+        <button class="nav-item" data-tab="prep" onclick="switchTab('prep')">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>준비물</span>
+        </button>
+        <button class="nav-item" data-tab="inquiry" onclick="switchTab('inquiry')">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          <span>1:1 문의</span>
+          <span class="unread-badge" id="inqBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="admin" id="adminNavBtn" style="display:none;" onclick="switchTab('admin')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>교사관리</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- TEACHER PIN MODAL -->
+    <div class="modal-bg" id="pinModal" onclick="if(event.target===this) closePinModal()">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">🔒 지도교사 모드</h3>
+        <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-sub);">관리자 PIN 번호 4자리를 입력해 주세요. (기본: 3730)</p>
+        <input type="password" id="pinInput" class="toss-input" placeholder="PIN 4자리" inputmode="numeric" maxlength="4" style="text-align:center; letter-spacing:0.35em;" />
+        <div class="login-error" id="pinError"></div>
+        <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:10px; margin-top:8px;">
+          <button type="button" class="btn-toss soft" onclick="closePinModal()">취소</button>
+          <button type="button" class="btn-toss primary" style="margin-top:0;" onclick="verifyTeacherPin()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT / MODE SWITCH SHEET -->
+    <div class="modal-bg" id="accountSheet" onclick="if(event.target===this) closeAccountSheet()">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 6px; font-size:18px; font-weight:800;" id="sheetUserName">접속 정보</h3>
+        <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-sub);" id="sheetUserRole"></p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn-toss primary" id="switchTeacherBtn" style="margin-top:0;" onclick="closeAccountSheet(); openPinModal();">🔒 지도교사 모드로 전환</button>
+          <button type="button" class="btn-toss soft" onclick="logoutUser()">다른 이름으로 다시 입장</button>
+          <button type="button" class="btn-toss soft" style="background:#fff; border:1px solid var(--border);" onclick="closeAccountSheet()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">저장되었습니다</div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🔥 [중요] Firebase 실시간 연동 설정 (아래 6줄만 채우면 실시간 동기화 자동 ON!)
+    // 비워둔 상태에서도 체험/미리보기 모드(로컬 저장)로 완벽하게 작동합니다.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const TEACHER_PIN = "3730"; // 학교 연동번호 뒤 4자리
+    const DB_ROOT = "aramdan2026";
+
+    // =========================================================================
+    // 참가 단원 명단 (개인 연락처 미포함) + 박홍균 선생님 미리보기 입장 허용
+    // =========================================================================
+    const ROSTER = [
+      { name: "손지원", gradeClass: "4학년 1반" },
+      { name: "이가율", gradeClass: "5학년 3반" },
+      { name: "이서현", gradeClass: "5학년 3반" },
+      { name: "심해인", gradeClass: "5학년 4반" },
+      { name: "권은후", gradeClass: "6학년 2반" },
+      { name: "윤민혁", gradeClass: "6학년 2반" },
+      { name: "하승호", gradeClass: "6학년 2반" },
+      { name: "송시원", gradeClass: "6학년 3반" },
+      { name: "안초은", gradeClass: "6학년 4반" },
+      { name: "이효주", gradeClass: "6학년 4반" },
+      { name: "한태은", gradeClass: "6학년 4반" },
+      { name: "배하은", gradeClass: "6학년 4반" }
+    ];
+
+    const TEACHER_PREVIEW_USERS = [
+      { name: "박홍균", gradeClass: "인솔교사 · 미리보기", isPreview: true }
+    ];
+
+    const JOURNEY_STEPS = ["출발", "금강", "점프", "숙소", "롯데", "국회", "귀가"];
+
+    // 14개 원터치 거점
+    const PRESET_SPOTS = [
+      { id: "s0", dayIndex: 0, stepIndex: 0, dayLabel: "1일차", title: "강북초 출발 준비", place: "대구강북초등학교 정문", msg: "07:40 학교 정문 집결, 07:45 승차 후 07:50 출발 예정입니다.", q: "대구강북초등학교" },
+      { id: "s1", dayIndex: 0, stepIndex: 0, dayLabel: "1일차", title: "7호차 출발 완료", place: "강북초 → 금강휴게소 이동 중", msg: "강북초 12명 모두 안전하게 탑승하여 출발했습니다! 신나게 다녀오겠습니다.", q: "경부고속도로 금강휴게소" },
+      { id: "s2", dayIndex: 0, stepIndex: 1, dayLabel: "1일차", title: "금강휴게소 전체집결", place: "금강휴게소 (상행)", msg: "금강휴게소에 도착해 화장실 휴식 및 전체 집결을 마쳤습니다.", q: "금강휴게소" },
+      { id: "s3", dayIndex: 0, stepIndex: 1, dayLabel: "1일차", title: "휴게소 점심 식사", place: "고속도로 휴게소 (점심 매식)", msg: "휴게소에서 맛있게 점심 식사 중입니다. 식사 후 공연장으로 이동합니다.", q: "안성휴게소 서울방향" },
+      { id: "s4", dayIndex: 0, stepIndex: 2, dayLabel: "1일차", title: "<점프> 공연 관람", place: "명보아트홀 (점프 공연장)", msg: "코믹 마샬아츠 퍼포먼스 <점프> 공연장에 안전하게 도착해 관람 중입니다!", q: "명보아트홀 서울" },
+      { id: "s5", dayIndex: 0, stepIndex: 3, dayLabel: "1일차", title: "숙소 도착 · 방 배정", place: "캠프 숙소", msg: "1일차 일정을 마치고 숙소에 안전하게 도착했습니다. 방 배정 후 저녁 식사 예정입니다.", q: "서울특별시" },
+      { id: "s6", dayIndex: 0, stepIndex: 3, dayLabel: "1일차", title: "레크리에이션 · 취침", place: "캠프 숙소 (1일차 마무리)", msg: "저녁 식사와 즐거운 레크리에이션을 마쳤습니다. 인원 점검 후 23시 취침합니다. 안심하세요!", q: "서울특별시" },
+      { id: "s7", dayIndex: 1, stepIndex: 4, dayLabel: "2일차", title: "아침 식사 · 롯데월드 출발", place: "숙소 → 롯데월드 이동 중", msg: "2일차 상쾌하게 기상해 아침 식사를 마치고 롯데월드로 출발했습니다!", q: "잠실 롯데월드" },
+      { id: "s8", dayIndex: 1, stepIndex: 4, dayLabel: "2일차", title: "롯데월드 체험 중", place: "잠실 롯데월드 어드벤처", msg: "롯데월드에 도착해 안전 수칙 안내 후 즐겁게 체험 및 점심 식사 중입니다!", q: "롯데월드 어드벤처" },
+      { id: "s9", dayIndex: 1, stepIndex: 3, dayLabel: "2일차", title: "숙소 복귀 · 휴식", place: "캠프 숙소 (2일차 저녁)", msg: "롯데월드 체험을 무사히 마치고 숙소에 복귀했습니다. 저녁 식사 후 휴식합니다.", q: "서울특별시" },
+      { id: "s10", dayIndex: 2, stepIndex: 5, dayLabel: "3일차", title: "국회의사당 · 박물관 견학", place: "여의도 국회의사당 · 국회박물관", msg: "3일차 짐 정리를 마치고 국회의사당에 도착해 참관 및 박물관 견학 중입니다.", q: "국회의사당 서울" },
+      { id: "s11", dayIndex: 2, stepIndex: 5, dayLabel: "3일차", title: "점심 후 대구로 출발", place: "서울 → 대구 귀가 이동 중", msg: "점심 식사를 마치고 대구를 향해 출발했습니다! 안전하게 내려가겠습니다.", q: "경부고속도로 하행" },
+      { id: "s12", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "휴게소 경유 (도착 임박)", place: "휴게소 경유 → 강북초 이동 중", msg: "마지막 휴게소 휴식을 마치고 학교로 이동 중입니다. 도착 약 30분 전 아이들이 연락드릴 예정입니다.", q: "대구강북초등학교" },
+      { id: "s13", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "강북초 정문 도착 완료", place: "대구강북초등학교 정문", msg: "2박 3일 캠프를 무사히 마치고 강북초 정문에 안전하게 도착했습니다. 감사합니다!", q: "대구강북초등학교" }
+    ];
+
+    // 3일 상세 일정표 (PDF 그대로 반영)
+    const SCHEDULE_DAYS = [
+      {
+        label: "첫째날 · 12월 27일(일) · 만남의 날",
+        items: [
+          { time: "07:40", title: "강북초 정문 앞 집결", sub: "배차 10분 전 집결 · 07:45 승차 · 07:50 출발 (7호차)", spotIds: ["s0", "s1"] },
+          { time: "09:30", title: "전체 집결 (금강휴게소)", sub: "타 학교 7호차·연맹 차량 합류 및 휴식", spotIds: ["s2"] },
+          { time: "11:30", title: "점심 식사 (휴게소 매식)", sub: "개별 준비한 1일차 점심 매식비로 해결", spotIds: ["s3"] },
+          { time: "13:30", title: "코믹 마샬아츠 <점프> 공연 관람", sub: "공연장 이동 및 관람", spotIds: ["s4"] },
+          { time: "16:30", title: "숙소 배정 및 휴식", sub: "짐 정리 및 안전 안내", spotIds: ["s5"] },
+          { time: "17:30", title: "저녁 식사", sub: "숙소 식당", spotIds: ["s5"] },
+          { time: "19:30", title: "레크리에이션 · 세면 · 인원점검", sub: "22:00 숙소 점검 · 23:00 취침", spotIds: ["s6"] }
+        ]
+      },
+      {
+        label: "둘째날 · 12월 28일(월) · 우정의 날",
+        items: [
+          { time: "06:30", title: "기상 · 체조 · 씻기 · 방 청소", sub: "건강 상태 확인", spotIds: ["s7"] },
+          { time: "07:30", title: "아침 식사", sub: "든든하게 아침 식사", spotIds: ["s7"] },
+          { time: "09:00", title: "숙소 → 롯데월드 이동", sub: "방한용품 착용 확인", spotIds: ["s7"] },
+          { time: "10:00", title: "롯데월드 체험 및 점심 식사", sub: "스릴과 판타스틱의 세계 · 조별 안전 활동", spotIds: ["s8"] },
+          { time: "16:30", title: "롯데월드 → 숙소 이동", sub: "인원 파악 후 복귀", spotIds: ["s9"] },
+          { time: "17:30", title: "저녁 식사 · 추억 만들기 · 휴식", sub: "개인 정비 및 22:00 인원점검 · 23:00 취침", spotIds: ["s9"] }
+        ]
+      },
+      {
+        label: "셋째날 · 12월 29일(화) · 다짐의 날",
+        items: [
+          { time: "07:00", title: "기상 · 아침 식사 · 짐 정리", sub: "방 두고 가는 물건 확인 후 승차", spotIds: ["s10"] },
+          { time: "10:00", title: "국회의사당 참관 및 국회박물관 견학", sub: "민주주의 체험 및 관람", spotIds: ["s10"] },
+          { time: "12:30", title: "점심 식사 후 귀가 출발", sub: "식사 후 대구로 출발", spotIds: ["s11"] },
+          { time: "15:00", title: "휴게소 경유 및 휴식", sub: "중간 휴식 2회 진행", spotIds: ["s12"] },
+          { time: "19:00", title: "강북초 정문 도착 · 귀가", sub: "도착 약 30분 전 학생이 부모님께 전화·문자 안내", spotIds: ["s13"] }
+        ]
+      }
+    ];
+
+    // 16종 개인 준비물 (PDF 안내장 그대로)
+    const PREP_ITEMS = [
+      { id: "p1", name: "1일차 점심 매식비 (필수)", hint: "1일차 점심은 고속도로 휴게소에서 각자 해결합니다." },
+      { id: "p2", name: "방한복 (패딩 등)", hint: "야외 이동·견학 시 따뜻하게 입을 겉옷" },
+      { id: "p3", name: "단복 또는 아람단 조끼", hint: "자유복장 + 방한복으로도 참가 가능합니다." },
+      { id: "p4", name: "스카프 (청건)", hint: "아람단 단원 스카프" },
+      { id: "p5", name: "간편한 운동화 (크록스 X)", hint: "롯데월드·견학 등 많이 걸으므로 편한 운동화" },
+      { id: "p6", name: "방한용 장갑", hint: "야외 체험 시 손이 시릴 수 있어 추천" },
+      { id: "p7", name: "마스크", hint: "버스 장거리 이동·감기 예방용" },
+      { id: "p8", name: "넥워머", hint: "목도리와 둘 중 편한 것으로 선택" },
+      { id: "p9", name: "목도리", hint: "필요시 지참" },
+      { id: "p10", name: "귀마개", hint: "추위 많이 타는 경우 권장" },
+      { id: "p11", name: "여벌옷 (상·하)", hint: "2박 3일용 갈아입을 옷" },
+      { id: "p12", name: "수건", hint: "개인 세면용 수건" },
+      { id: "p13", name: "세면도구", hint: "칫솔, 치약 등" },
+      { id: "p14", name: "우의 (또는 우산)", hint: "눈·비 대비용" },
+      { id: "p15", name: "필기도구", hint: "견학·활동용" },
+      { id: "p16", name: "멀미약 (필요시)", hint: "장거리 버스 이동 시 필요 학생만 지참" }
+    ];
+
+    const QUICK_REPLIES = [
+      "확인했습니다! 아이 잘 지내고 있으니 안심하세요 😊",
+      "네, 말씀하신 내용 잘 챙겨두겠습니다!",
+      "현재 이동 중입니다. 도착 후 확인해서 다시 말씀드릴게요.",
+      "잠시 후 휴식 시간에 전화드리겠습니다."
+    ];
+
+    // =========================================================================
+    // APP STATE & STORAGE
+    // =========================================================================
+    const LOCAL_USER_KEY = "aramdan2026_session_v1";
+    const LOCAL_PREP_KEY = "aramdan2026_prep_v1";
+    const LOCAL_DATA_KEY = "aramdan2026_data_v1";
+
+    let db = null;
+    let isFirebaseLive = false;
+    let currentUser = null; // { role: 'parent'|'teacher', name, gradeClass, isPreview }
+    let activeTab = "home";
+    let activeSchedDay = 0;
+    let selectedSpotId = "s0";
+    let pendingGps = null;
+    let initialLoadDone = false;
+    let lastKnownStatusTs = 0;
+    let lastKnownInqCount = 0;
+    let lastKnownReplyHash = "";
+
+    let campData = {
+      status: {
+        spotId: "s0",
+        dayIndex: 0,
+        stepIndex: 0,
+        placeName: "출발 준비 중 (대구강북초 정문)",
+        message: "12월 27일(일) 아침 07:40까지 학교 정문 앞으로 모여주세요. 출발 후 실시간 위치를 계속 안내해 드립니다.",
+        updatedAt: Date.now(),
+        timeStr: "출발 전 안내",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=대구강북초등학교"
+      },
+      logs: [
+        {
+          placeName: "사전 안전지도 완료",
+          message: "12/22(화) 6학년 3반 사전 안전교육을 마쳤습니다. 27일 아침 7시 40분 정문에서 만나요!",
+          timeStr: "12/22 완료",
+          timestamp: 1
+        }
+      ],
+      inquiries: []
+    };
+
+    let prepChecked = {};
+    try {
+      prepChecked = JSON.parse(localStorage.getItem(LOCAL_PREP_KEY) || "{}");
+    } catch (e) {}
+
+    // =========================================================================
+    // INIT FIREBASE OR LOCAL FALLBACK
+    // =========================================================================
+    function initDataLayer() {
+      const hasConfig = FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.databaseURL.startsWith("http");
+      if (hasConfig && typeof firebase !== "undefined") {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          db = firebase.database();
+          isFirebaseLive = true;
+          bindFirebaseListeners();
+        } catch (err) {
+          console.error("Firebase init error:", err);
+          isFirebaseLive = false;
+          loadLocalCampData();
+        }
+      } else {
+        isFirebaseLive = false;
+        loadLocalCampData();
+      }
+      updateSyncUI();
+    }
+
+    function loadLocalCampData() {
+      try {
+        const saved = localStorage.getItem(LOCAL_DATA_KEY);
+        if (saved) campData = JSON.parse(saved);
+      } catch (e) {}
+      initialLoadDone = true;
+      renderAll();
+    }
+
+    function saveLocalCampData() {
+      try {
+        localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(campData));
+      } catch (e) {}
+    }
+
+    function bindFirebaseListeners() {
+      db.ref(`${DB_ROOT}/status`).on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          const isNewUpdate = initialLoadDone && val.updatedAt && val.updatedAt !== lastKnownStatusTs;
+          lastKnownStatusTs = val.updatedAt || 0;
+          campData.status = val;
+          renderHome();
+          renderSchedule();
+          if (isNewUpdate && currentUser && currentUser.role === "parent") {
+            showPushBanner("📍 실시간 위치 알림", `${val.placeName} · ${val.message}`);
+          }
+        }
+      });
+
+      db.ref(`${DB_ROOT}/logs`).limitToLast(30).on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          const arr = Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          campData.logs = arr;
+          renderHome();
+        }
+      });
+
+      db.ref(`${DB_ROOT}/inquiries`).on("value", (snap) => {
+        const val = snap.val();
+        const list = val
+          ? Object.entries(val).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          : [];
+
+        // Detect new inquiry for teacher OR new reply for parent
+        if (initialLoadDone && currentUser) {
+          if (currentUser.role === "teacher" && list.length > lastKnownInqCount) {
+            const newest = list[0];
+            if (newest && !newest.reply) {
+              showPushBanner("💬 새 1:1 문의 도착", `${newest.studentName}(${newest.gradeClass}): ${newest.question}`, "💬");
+            }
+          }
+          if (currentUser.role === "parent") {
+            const myReplied = list.filter(i => i.studentName === currentUser.name && i.reply);
+            const hash = myReplied.map(i => i.id + ":" + i.repliedAt).join("|");
+            if (hash !== lastKnownReplyHash && myReplied.length > 0) {
+              showPushBanner("💌 선생님 답변 도착", `박홍균 선생님: ${myReplied[0].reply}`, "💌");
+            }
+            lastKnownReplyHash = hash;
+          }
+        } else if (currentUser && currentUser.role === "parent") {
+          const myReplied = list.filter(i => i.studentName === currentUser.name && i.reply);
+          lastKnownReplyHash = myReplied.map(i => i.id + ":" + i.repliedAt).join("|");
+        }
+
+        lastKnownInqCount = list.length;
+        campData.inquiries = list;
+        initialLoadDone = true;
+        renderInquiries();
+      });
+
+      // Fallback timer in case DB is completely empty on first launch
+      setTimeout(() => { initialLoadDone = true; }, 1200);
+    }
+
+    function updateSyncUI() {
+      const badge = document.getElementById("adminSyncBadge");
+      const dot = document.getElementById("headerSyncDot");
+      if (isFirebaseLive) {
+        badge.textContent = "🟢 Firebase 실시간 연결됨";
+        badge.className = "sync-pill live";
+        dot.innerHTML = `<span style="color:var(--green);">● LIVE</span>`;
+      } else {
+        badge.textContent = "🟡 미리보기 모드 (로컬)";
+        badge.className = "sync-pill local";
+        dot.innerHTML = "";
+      }
+    }
+
+    // =========================================================================
+    // LOGIN & SESSION
+    // =========================================================================
+    function restoreSession() {
+      try {
+        const saved = localStorage.getItem(LOCAL_USER_KEY);
+        if (saved) {
+          currentUser = JSON.parse(saved);
+          enterApp();
+          return;
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const raw = document.getElementById("studentNameInput").value.trim().replace(/\s+/g, "");
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+
+      const student = ROSTER.find(s => s.name === raw);
+      const preview = TEACHER_PREVIEW_USERS.find(t => t.name === raw || (raw === t.name + "선생님"));
+
+      if (student) {
+        currentUser = { role: "parent", name: student.name, gradeClass: student.gradeClass, isPreview: false };
+      } else if (preview) {
+        currentUser = { role: "parent", name: preview.name, gradeClass: preview.gradeClass, isPreview: true };
+      } else {
+        errEl.textContent = "참가 단원 명단에 없는 이름입니다. 정확히 입력해 주세요.";
+        return;
+      }
+
+      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+      enterApp();
+      showToast(`${currentUser.name} ${currentUser.isPreview ? "선생님(미리보기)" : "학생"} 화면으로 입장했습니다.`);
+    });
+
+    function openPinModal() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 160);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function verifyTeacherPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val !== TEACHER_PIN) {
+        document.getElementById("pinError").textContent = "PIN 번호가 올바르지 않습니다.";
+        return;
+      }
+      currentUser = { role: "teacher", name: "박홍균", gradeClass: "지도교사 관리자" };
+      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+      closePinModal();
+      enterApp();
+      switchTab("admin");
+      showToast("지도교사 모드로 입장했습니다.");
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") verifyTeacherPin();
+    });
+
+    function enterApp() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("mainShell").classList.add("visible");
+
+      const pill = document.getElementById("userPill");
+      const pillText = document.getElementById("userPillText");
+      const adminNav = document.getElementById("adminNavBtn");
+
+      if (currentUser.role === "teacher") {
+        pill.classList.add("teacher");
+        pillText.textContent = "👑 교사 관리";
+        adminNav.style.display = "flex";
+      } else {
+        pill.classList.remove("teacher");
+        pillText.textContent = currentUser.isPreview
+          ? `${currentUser.name} 선생님`
+          : `${currentUser.name} (${currentUser.gradeClass})`;
+        adminNav.style.display = "none";
+        if (activeTab === "admin") activeTab = "home";
+      }
+      renderAll();
+      switchTab(activeTab);
+    }
+
+    function openAccountSheet() {
+      document.getElementById("sheetUserName").textContent =
+        currentUser.role === "teacher"
+          ? "박홍균 지도교사 (관리자)"
+          : `${currentUser.name} (${currentUser.gradeClass})`;
+      document.getElementById("sheetUserRole").textContent =
+        currentUser.role === "teacher"
+          ? "실시간 위치 전송 및 학부모 1:1 문의 답변 권한이 활성화되어 있습니다."
+          : "학부모/미리보기 화면으로 접속 중입니다.";
+      document.getElementById("switchTeacherBtn").style.display =
+        currentUser.role === "teacher" ? "none" : "block";
+      document.getElementById("accountSheet").classList.add("open");
+    }
+
+    function closeAccountSheet() {
+      document.getElementById("accountSheet").classList.remove("open");
+    }
+
+    function logoutUser() {
+      closeAccountSheet();
+      localStorage.removeItem(LOCAL_USER_KEY);
+      currentUser = null;
+      activeTab = "home";
+      document.getElementById("mainShell").classList.remove("visible");
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("loginError").textContent = "";
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const pane = document.getElementById(`pane-${tab}`);
+      if (pane) pane.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderAll() {
+      renderHome();
+      renderSchedule();
+      renderPrep();
+      renderInquiries();
+      renderAdminPanel();
+    }
+
+    function renderHome() {
+      const st = campData.status || {};
+      document.getElementById("livePlace").textContent = st.placeName || "출발 준비 중";
+      document.getElementById("liveMsg").textContent = st.message || "";
+      document.getElementById("liveTime").textContent = st.timeStr || "방금 전";
+      document.getElementById("liveMapBtn").href =
+        st.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.placeName || "대구강북초등학교")}`;
+
+      const dayNames = ["1일차 (12/27)", "2일차 (12/28)", "3일차 (12/29)"];
+      document.getElementById("journeyDayBadge").textContent = dayNames[st.dayIndex || 0] || "캠프 진행";
+
+      const curStep = typeof st.stepIndex === "number" ? st.stepIndex : 0;
+      document.getElementById("journeyBar").innerHTML = JOURNEY_STEPS.map((label, idx) => {
+        const cls = idx < curStep ? "passed" : idx === curStep ? "current" : "";
+        return `
+          <div class="j-step ${cls}">
+            <div class="j-dot"></div>
+            <div class="j-label">${label}</div>
+          </div>
+        `;
+      }).join("");
+
+      const logs = campData.logs || [];
+      document.getElementById("logCount").textContent = `총 ${logs.length}건`;
+      document.getElementById("logList").innerHTML = logs.map(l => `
+        <div class="log-item">
+          <div class="log-dot-col"><div class="log-dot"></div></div>
+          <div class="log-body">
+            <div class="log-meta">
+              <span class="log-place">${escapeHtml(l.placeName)}</span>
+              <span class="log-time">${escapeHtml(l.timeStr || "")}</span>
+            </div>
+            <div class="log-msg">${escapeHtml(l.message)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectSchedDay(idx) {
+      activeSchedDay = idx;
+      document.querySelectorAll("#daySegment .seg-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const day = SCHEDULE_DAYS[activeSchedDay];
+      const curSpot = campData.status ? campData.status.spotId : "";
+      document.getElementById("schedCard").innerHTML = `
+        <div class="card-header" style="margin-bottom:14px;">
+          <h3 class="card-title" style="font-size:15.5px;">${day.label}</h3>
+        </div>
+        ${day.items.map(it => {
+          const isNow = it.spotIds && it.spotIds.includes(curSpot);
+          return `
+            <div class="sched-row ${isNow ? "now" : ""}">
+              <div class="sched-time">${it.time}</div>
+              <div style="flex:1;">
+                <div class="sched-title">${it.title}${isNow ? '<span class="now-tag">진행 중</span>' : ""}</div>
+                <div class="sched-sub">${it.sub}</div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderPrep() {
+      const doneCount = PREP_ITEMS.filter(i => prepChecked[i.id]).length;
+      const pct = Math.round((doneCount / PREP_ITEMS.length) * 100);
+      document.getElementById("prepStats").textContent = `${doneCount} / ${PREP_ITEMS.length}`;
+      document.getElementById("prepBar").style.width = `${pct}%`;
+
+      document.getElementById("prepList").innerHTML = PREP_ITEMS.map(item => {
+        const done = !!prepChecked[item.id];
+        return `
+          <div class="check-row ${done ? "done" : ""}" onclick="togglePrep('${item.id}')">
+            <div class="check-circle">${done ? "✓" : ""}</div>
+            <div style="flex:1;">
+              <div class="check-name">${item.name}</div>
+              <div class="check-hint">${item.hint}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePrep(id) {
+      prepChecked[id] = !prepChecked[id];
+      localStorage.setItem(LOCAL_PREP_KEY, JSON.stringify(prepChecked));
+      renderPrep();
+    }
+
+    // =========================================================================
+    // 1:1 INQUIRY LOGIC
+    // =========================================================================
+    function renderInquiries() {
+      if (!currentUser) return;
+      const isTeacher = currentUser.role === "teacher";
+      document.getElementById("parentInqComposer").style.display = isTeacher ? "none" : "block";
+      document.getElementById("teacherInqHeader").style.display = isTeacher ? "block" : "none";
+
+      const all = campData.inquiries || [];
+      const badge = document.getElementById("inqBadge");
+
+      if (isTeacher) {
+        const unanswered = all.filter(i => !i.reply).length;
+        document.getElementById("teacherUnansweredPill").textContent = `미답변 ${unanswered}건`;
+        badge.textContent = unanswered;
+        badge.classList.toggle("show", unanswered > 0);
+      } else {
+        badge.classList.remove("show");
+      }
+
+      // Filter: Teacher sees all (unanswered first), Parent sees ONLY their own student's inquiries
+      let visible = isTeacher
+        ? [...all].sort((a, b) => {
+            if (!!a.reply !== !!b.reply) return a.reply ? 1 : -1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          })
+        : all.filter(i => i.studentName === currentUser.name);
+
+      const listEl = document.getElementById("inquiryList");
+      if (!visible.length) {
+        listEl.innerHTML = `
+          <div class="card" style="text-align:center; padding:34px 20px; color:var(--text-muted); font-size:14px;">
+            ${isTeacher ? "아직 도착한 학부모 문의가 없습니다." : "아직 남기신 1:1 문의가 없습니다.<br/>궁금한 점이 있으면 위에서 편하게 보내주세요."}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(item => {
+        const replied = !!item.reply;
+        const replyBlock = replied
+          ? `
+            <div class="inq-reply-box">
+              <div class="inq-reply-label">
+                <span>박홍균 선생님 답변</span>
+                <span style="font-weight:500; color:var(--text-muted);">${escapeHtml(item.replyTimeStr || "")}</span>
+              </div>
+              <div class="inq-reply-text">${escapeHtml(item.reply)}</div>
+            </div>
+          `
+          : "";
+
+        const teacherReplyForm = isTeacher
+          ? `
+            <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+              <div class="quick-chips">
+                ${QUICK_REPLIES.map((qr, idx) => `<button type="button" class="quick-chip" onclick="fillQuickReply('${item.id}', ${idx})">${qr.slice(0, 14)}…</button>`).join("")}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="reply_input_${item.id}" class="toss-input" style="padding:11px 13px; font-size:14px;" value="${replied ? escapeAttr(item.reply) : ""}" placeholder="답변을 입력하세요" />
+                <button type="button" class="btn-toss primary" style="width:auto; margin-top:0; padding:0 16px; font-size:13.5px; white-space:nowrap;" onclick="sendTeacherReply('${item.id}')">${replied ? "수정" : "답변"}</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        return `
+          <div class="inq-card ${!replied ? "unanswered" : ""}">
+            <div class="inq-top">
+              <span class="inq-who">${escapeHtml(item.studentName)} <span style="font-weight:600; color:var(--text-muted);">(${escapeHtml(item.gradeClass)})</span></span>
+              <span class="inq-status ${replied ? "replied" : "wait"}">${replied ? "답변 완료" : "확인 중"}</span>
+            </div>
+            <div class="inq-q">${escapeHtml(item.question)}</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">${escapeHtml(item.timeStr || "")}</div>
+            ${replyBlock}
+            ${teacherReplyForm}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function submitInquiry() {
+      const input = document.getElementById("inqInput");
+      const text = input.value.trim();
+      if (!text) {
+        showToast("문의 내용을 입력해 주세요.");
+        return;
+      }
+
+      const now = Date.now();
+      const record = {
+        id: "inq_" + now,
+        studentName: currentUser.name,
+        gradeClass: currentUser.gradeClass,
+        question: text,
+        createdAt: now,
+        timeStr: formatNowTime(),
+        reply: "",
+        repliedAt: 0,
+        replyTimeStr: ""
+      };
+
+      input.value = "";
+      if (isFirebaseLive && db) {
+        db.ref(`${DB_ROOT}/inquiries`).push(record)
+          .then(() => showToast("선생님께 1:1 문의가 전송되었습니다."))
+          .catch(() => showToast("전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."));
+      } else {
+        campData.inquiries.unshift(record);
+        saveLocalCampData();
+        renderInquiries();
+        showToast("선생님께 1:1 문의가 전송되었습니다. (미리보기)");
+      }
+    }
+
+    function fillQuickReply(inqId, quickIdx) {
+      const el = document.getElementById(`reply_input_${inqId}`);
+      if (el) el.value = QUICK_REPLIES[quickIdx];
+    }
+
+    function sendTeacherReply(inqId) {
+      const el = document.getElementById(`reply_input_${inqId}`);
+      if (!el) return;
+      const replyText = el.value.trim();
+      if (!replyText) {
+        showToast("답변 내용을 입력해 주세요.");
+        return;
+      }
+
+      const now = Date.now();
+      const timeStr = formatNowTime();
+
+      if (isFirebaseLive && db) {
+        db.ref(`${DB_ROOT}/inquiries/${inqId}`).update({
+          reply: replyText,
+          repliedAt: now,
+          replyTimeStr: timeStr
+        }).then(() => showToast("학부모님께 답변이 전송되었습니다."));
+      } else {
+        const target = campData.inquiries.find(i => i.id === inqId);
+        if (target) {
+          target.reply = replyText;
+          target.repliedAt = now;
+          target.replyTimeStr = timeStr;
+          saveLocalCampData();
+          renderInquiries();
+          showToast("답변이 저장되었습니다. (미리보기)");
+        }
+      }
+    }
+
+    // =========================================================================
+    // TEACHER ADMIN: LOCATION BROADCAST
+    // =========================================================================
+    function renderAdminPanel() {
+      document.getElementById("spotGrid").innerHTML = PRESET_SPOTS.map(s => `
+        <button type="button" class="spot-btn ${s.id === selectedSpotId ? "selected" : ""}" onclick="pickSpot('${s.id}')">
+          <div class="spot-day">${s.dayLabel}</div>
+          <div class="spot-name">${s.title}</div>
+        </button>
+      `).join("");
+
+      const cur = PRESET_SPOTS.find(s => s.id === selectedSpotId) || PRESET_SPOTS[0];
+      if (!document.getElementById("customPlaceInput").value) {
+        document.getElementById("customPlaceInput").value = cur.place;
+        document.getElementById("customMsgInput").value = cur.msg;
+      }
+
+      document.getElementById("adminRosterList").innerHTML = ROSTER
+        .map((r, i) => `${i + 1}. <strong>${r.name}</strong>(${r.gradeClass})`)
+        .join(" · ");
+    }
+
+    function pickSpot(id) {
+      selectedSpotId = id;
+      pendingGps = null;
+      document.getElementById("gpsStatus").textContent = "";
+      const s = PRESET_SPOTS.find(x => x.id === id);
+      if (s) {
+        document.getElementById("customPlaceInput").value = s.place;
+        document.getElementById("customMsgInput").value = s.msg;
+      }
+      renderAdminPanel();
+    }
+
+    function attachCurrentGPS() {
+      const stEl = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) {
+        stEl.textContent = "이 기기에서는 GPS를 지원하지 않습니다.";
+        return;
+      }
+      stEl.textContent = "현재 위치를 확인하는 중...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          pendingGps = { lat, lng, mapUrl: `https://www.google.com/maps?q=${lat},${lng}` };
+          stEl.textContent = `✓ 현재 GPS 좌표 첨부 완료 (${lat}, ${lng})`;
+        },
+        () => {
+          stEl.textContent = "위치 권한이 거부되었습니다. 거점 이름으로 그대로 전송 가능합니다.";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function broadcastLocation() {
+      const place = document.getElementById("customPlaceInput").value.trim();
+      const msg = document.getElementById("customMsgInput").value.trim();
+      if (!place || !msg) {
+        showToast("위치명과 안내 문구를 모두 입력해 주세요.");
+        return;
+      }
+
+      const preset = PRESET_SPOTS.find(s => s.id === selectedSpotId) || PRESET_SPOTS[0];
+      const now = Date.now();
+      const timeStr = formatNowTime();
+      const mapUrl = pendingGps
+        ? pendingGps.mapUrl
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(preset.q || place)}`;
+
+      const statusPayload = {
+        spotId: preset.id,
+        dayIndex: preset.dayIndex,
+        stepIndex: preset.stepIndex,
+        placeName: place,
+        message: msg,
+        updatedAt: now,
+        timeStr: timeStr,
+        mapUrl: mapUrl
+      };
+
+      const logPayload = {
+        placeName: place,
+        message: msg,
+        timeStr: timeStr,
+        timestamp: now
+      };
+
+      if (isFirebaseLive && db) {
+        Promise.all([
+          db.ref(`${DB_ROOT}/status`).set(statusPayload),
+          db.ref(`${DB_ROOT}/logs`).push(logPayload)
+        ]).then(() => {
+          pendingGps = null;
+          document.getElementById("gpsStatus").textContent = "";
+          showPushBanner("📡 전송 완료", `${place} 현황이 학부모 화면에 실시간 반영되었습니다.`);
+        }).catch(() => {
+          showToast("Firebase 저장 오류! 데이터베이스 규칙(write: true)을 확인해 주세요.");
+        });
+      } else {
+        campData.status = statusPayload;
+        campData.logs.unshift(logPayload);
+        saveLocalCampData();
+        renderHome();
+        renderSchedule();
+        pendingGps = null;
+        document.getElementById("gpsStatus").textContent = "";
+        showPushBanner("📍 위치 업데이트 완료 (미리보기)", `${place} · ${msg}`);
+      }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showPushBanner(title, body, icon = "📍") {
+      document.getElementById("pushIcon").textContent = icon;
+      document.getElementById("pushTitle").textContent = title;
+      document.getElementById("pushBody").textContent = body;
+      const b = document.getElementById("pushBanner");
+      b.classList.add("show");
+      clearTimeout(window.__pushTimer);
+      window.__pushTimer = setTimeout(() => b.classList.remove("show"), 4200);
+    }
+
+    function hidePushBanner() {
+      document.getElementById("pushBanner").classList.remove("show");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function formatNowTime() {
+      const d = new Date();
+      const mm = d.getMonth() + 1;
+      const dd = d.getDate();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    // Boot
+    initDataLayer();
+    restoreSession();
+  </script>
+</body>
+</html>
