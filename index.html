@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F2F4F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="강북초 아람단 캠프" />
   <title>2026 강북초 아람단 Happy&amp;Dream 겨울캠프</title>
-  <!-- Build: 2026-12-19 v2.0 HTTPS -->
+  <!-- Build: 2026-12-19 v2.1 realtime -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233182F6'/%3E%3Cpath d='M32 14 L46 44 H18 Z' fill='%23FFFFFF' opacity='0.95'/%3E%3Ccircle cx='32' cy='27' r='4' fill='%233182F6'/%3E%3C/svg%3E" />
 
   <style>
@@ -1211,10 +1211,10 @@
       </div>
 
       <div>
-        <button type="button" class="teacher-entry-btn" onclick="openPinModal()">
+        <button type="button" class="teacher-entry-btn" id="teacherEntryBtn" style="display:none;" onclick="openPinModal()">
           🔒 지도교사 모드로 입장 (위치 전송 · 문의 답변)
         </button>
-        <div class="version-foot">강북초 아람단 실시간 연동 v2.0 (HTTPS)</div>
+        <div class="version-foot">강북초 아람단 실시간 안내 v2.1</div>
       </div>
     </section>
 
@@ -1271,8 +1271,8 @@
         <div class="done-banner">
           <div class="done-check">✓</div>
           <div>
-            <div class="done-title">사전 안전지도 완료됨</div>
-            <div class="done-sub">12월 22일(화) 6학년 3반 사전 안전교육을 모두 마쳤습니다.</div>
+            <div class="done-title">사전 안전지도 완료</div>
+            <div class="done-sub">12월 이번 주 4~6학년 참가 단원 사전 안전지도를 모두 마쳤습니다.</div>
           </div>
         </div>
 
@@ -1330,7 +1330,7 @@
         <div class="done-banner">
           <div class="done-check">✓</div>
           <div>
-            <div class="done-title">사전 안전지도 완료됨 (12/22 화)</div>
+            <div class="done-title">4~6학년 사전 안전지도 완료</div>
             <div class="done-sub">집결 시간(27일 07:40 학교 정문)만 맞춰서 보내주세요.</div>
           </div>
         </div>
@@ -1360,7 +1360,7 @@
             <span style="font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-soft); padding:4px 9px; border-radius:999px;">🔒 비공개</span>
           </div>
           <p style="font-size:13px; color:var(--text-sub); margin:0 0 12px;">
-            복용 약, 멀미, 컨디션 등 궁금한 점을 남겨주시면 <strong>박홍균 선생님과 본인만</strong> 볼 수 있으며 휴식·이동 시간에 답변드립니다.
+            복용 약, 멀미, 컨디션 등 궁금한 점을 남겨주시면 <strong>박홍균 선생님께만 전달</strong>되고 다른 학부모님 화면에는 보이지 않습니다. 휴식·이동 시간에 답변드립니다.
           </p>
           <textarea id="inqInput" class="textarea-toss" placeholder="예: 점심 식사 후 감기약 복용 부탁드립니다. / 아이 컨디션은 괜찮은가요?"></textarea>
           <button type="button" class="btn-toss primary" id="inqSubmitBtn" style="margin-top:10px;" onclick="submitInquiry()">선생님께 전송하기</button>
@@ -1373,7 +1373,7 @@
             <span id="teacherUnansweredPill" style="font-size:12px; font-weight:800; background:var(--red); color:#fff; padding:4px 10px; border-radius:999px;">미답변 0건</span>
           </div>
           <p style="margin:0; font-size:13px; color:rgba(255,255,255,0.78);">
-            3초마다 자동으로 새 문의를 불러옵니다. 미답변 문의가 맨 위에 표시됩니다.
+            새 문의가 오면 바로 표시됩니다. 미답변 문의가 맨 위에 표시됩니다.
           </p>
         </div>
 
@@ -1388,7 +1388,7 @@
             <span class="sync-pill warn" id="adminSyncBadge">연결 확인 중...</span>
           </div>
           <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">
-            거점을 고른 뒤 아래 <strong>[학부모에게 전송]</strong> 버튼을 누르면 모든 학부모 화면에 3초 안에 반영됩니다.
+            거점을 고른 뒤 아래 <strong>[학부모에게 전송]</strong> 버튼을 누르면 모든 학부모 화면에 바로 반영됩니다.
           </p>
 
           <div class="spot-grid" id="spotGrid"></div>
@@ -1451,7 +1451,7 @@
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
         <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">🔒 지도교사 모드</h3>
-        <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-sub);">관리자 PIN 번호 4자리를 입력해 주세요. (기본: 3730)</p>
+        <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-sub);">관리자 PIN 번호 4자리를 입력해 주세요.</p>
         <input type="password" id="pinInput" class="toss-input" placeholder="PIN 4자리" inputmode="numeric" maxlength="4" style="text-align:center; letter-spacing:0.35em;" />
         <div class="login-error" id="pinError"></div>
         <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:10px; margin-top:8px;">
@@ -1483,8 +1483,16 @@
     // 🔥 Firebase Realtime Database 직접 HTTPS REST API 연동 (외부 SDK 불필요, 100% 방화벽 통과)
     // =========================================================================
     const RTDB_BASE = "https://aramdan-2026-default-rtdb.asia-southeast1.firebasedatabase.app/aramdan2026";
-    const TEACHER_PIN = "3730";
-    const POLL_INTERVAL_MS = 3000;
+    const TEACHER_PIN_HASH = "13bd1d02bfa13ffa2f596c5b88612a5571881e182236a1b865edca6c002d1a2a";
+    const POLL_INTERVAL_MS = 3000;   // 실시간 스트림이 끊겼을 때를 위한 보조 확인 주기
+    const FETCH_TIMEOUT_MS = 8000;   // 응답이 없으면 8초 뒤 포기하고 다음 확인으로
+    // 교사 전용 주소: index.html?teacher (부모님 링크에는 교사 입장 버튼이 보이지 않음)
+    const IS_TEACHER_URL = (() => {
+      try {
+        const u = new URL(location.href);
+        return u.searchParams.has("teacher") || u.hash === "#teacher";
+      } catch (e) { return false; }
+    })();
 
     // 참가 단원 명단 (개인 연락처 미포함) + 박홍균 선생님 미리보기 입장 허용
     const ROSTER = [
@@ -1601,8 +1609,8 @@
     const DEFAULT_LOGS = [
       {
         placeName: "사전 안전지도 완료",
-        message: "12/22(화) 6학년 3반 사전 안전교육을 마쳤습니다. 27일 아침 7시 40분 정문에서 만나요!",
-        timeStr: "12/22 완료",
+        message: "12월 이번 주 4~6학년 참가 단원 사전 안전지도를 마쳤습니다. 27일 아침 7시 40분 정문에서 만나요!",
+        timeStr: "12월 완료",
         timestamp: 1
       }
     ];
@@ -1610,7 +1618,7 @@
     // =========================================================================
     // STATE
     // =========================================================================
-    const LOCAL_USER_KEY = "aramdan2026_session_v2";
+    const LOCAL_USER_KEY = "aramdan2026_session_v3";
     const LOCAL_PREP_KEY = "aramdan2026_prep_v1";
 
     let currentUser = null;
@@ -1621,6 +1629,8 @@
     let hasFetchedOnce = false;
     let isFetching = false;
     let pollTimer = null;
+    let syncQueued = false;
+    let streams = [];
 
     let lastStatusTs = 0;
     let lastInqIds = new Set();
@@ -1642,34 +1652,88 @@
     // =========================================================================
     async function apiFetch(path, options = {}) {
       const url = `${RTDB_BASE}${path}.json`;
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        ...options
-      });
-      if (!res.ok) {
-        const errText = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} ${errText}`);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, {
+          cache: "no-store",
+          ...(options.body ? { headers: { "Content-Type": "application/json" } } : {}),
+          ...options,
+          signal: ctrl.signal
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status} ${errText}`);
+        }
+        return res.json();
+      } catch (e) {
+        if (e && e.name === "AbortError") throw new Error("응답 시간 초과");
+        throw e;
+      } finally {
+        clearTimeout(timer);
       }
-      return res.json();
+    }
+
+    function studentKey(name) {
+      return encodeURIComponent(String(name || "unknown"));
+    }
+
+    // 문의는 학생별 폴더(/inquiries/학생이름/...)에 저장 → 학부모는 자기 아이 문의만 내려받음
+    function flattenAllInquiries(tree) {
+      const out = [];
+      if (!tree || typeof tree !== "object") return out;
+      Object.entries(tree).forEach(([k, v]) => {
+        if (!v || typeof v !== "object") return;
+        if (typeof v.question === "string") {
+          out.push({ ...v, id: k, _path: `/inquiries/${encodeURIComponent(k)}` }); // 이전 형식(테스트 데이터)
+          return;
+        }
+        Object.entries(v).forEach(([pid, rec]) => {
+          if (rec && typeof rec === "object" && typeof rec.question === "string") {
+            out.push({ ...rec, id: pid, _path: `/inquiries/${encodeURIComponent(k)}/${pid}` });
+          }
+        });
+      });
+      return out;
+    }
+
+    function flattenOwnInquiries(tree, name) {
+      if (!tree || typeof tree !== "object") return [];
+      return Object.entries(tree)
+        .filter(([, rec]) => rec && typeof rec === "object" && typeof rec.question === "string")
+        .map(([pid, rec]) => ({ ...rec, id: pid, _path: `/inquiries/${studentKey(name)}/${pid}` }));
+    }
+
+    async function fetchCampData() {
+      if (currentUser && currentUser.role === "teacher") {
+        const data = await apiFetch("");
+        return {
+          status: data && data.status,
+          logs: data && data.logs,
+          inquiries: flattenAllInquiries(data && data.inquiries)
+        };
+      }
+      const [status, logs, mine] = await Promise.all([
+        apiFetch("/status"),
+        apiFetch("/logs"),
+        currentUser ? apiFetch(`/inquiries/${studentKey(currentUser.name)}`) : Promise.resolve(null)
+      ]);
+      return { status, logs, inquiries: currentUser ? flattenOwnInquiries(mine, currentUser.name) : [] };
     }
 
     async function syncFromServer(isManual = false) {
-      if (isFetching) return;
+      if (isFetching) { syncQueued = true; return; }
       isFetching = true;
       try {
-        const data = await apiFetch("");
+        const data = await fetchCampData();
         setSyncStatus("live");
 
-        const newStatus = (data && data.status) ? data.status : { ...DEFAULT_STATUS };
-        const newLogs = (data && data.logs)
+        const newStatus = data.status ? data.status : { ...DEFAULT_STATUS };
+        const newLogs = data.logs
           ? Object.values(data.logs).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
           : [...DEFAULT_LOGS];
-        const newInqs = (data && data.inquiries)
-          ? Object.entries(data.inquiries)
-              .map(([k, v]) => ({ ...v, id: k }))
-              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-          : [];
+        const newInqs = (data.inquiries || [])
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
         // Trigger notifications on real updates (after initial load)
         if (hasFetchedOnce && currentUser) {
@@ -1724,6 +1788,10 @@
         if (isManual) showToast("서버 연결에 실패했습니다. 네트워크를 확인해 주세요.");
       } finally {
         isFetching = false;
+        if (syncQueued) {
+          syncQueued = false;
+          syncFromServer(false);
+        }
       }
     }
 
@@ -1746,8 +1814,34 @@
       }
     }
 
+    // Firebase 실시간 스트림(Server-Sent Events): 교사가 전송하면 즉시 학부모 화면 갱신
+    function startRealtime() {
+      stopRealtime();
+      if (!currentUser || typeof EventSource === "undefined") return;
+      const paths = currentUser.role === "teacher"
+        ? ["/status", "/inquiries"]
+        : ["/status", `/inquiries/${studentKey(currentUser.name)}`];
+      paths.forEach(p => {
+        try {
+          const es = new EventSource(`${RTDB_BASE}${p}.json`);
+          const onChange = () => syncFromServer(false);
+          es.addEventListener("put", onChange);
+          es.addEventListener("patch", onChange);
+          streams.push(es);
+        } catch (e) {
+          console.warn("Realtime stream failed:", e);
+        }
+      });
+    }
+
+    function stopRealtime() {
+      streams.forEach(s => { try { s.close(); } catch (e) {} });
+      streams = [];
+    }
+
     function startPolling() {
       stopPolling();
+      startRealtime();
       syncFromServer(false);
       pollTimer = setInterval(() => {
         if (document.visibilityState === "visible") {
@@ -1759,10 +1853,12 @@
     function stopPolling() {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = null;
+      stopRealtime();
     }
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && currentUser) {
+        if (!streams.length || streams.some(s => s.readyState === 2)) startRealtime();
         syncFromServer(false);
       }
     });
@@ -1824,9 +1920,16 @@
       document.getElementById("pinModal").classList.remove("open");
     }
 
-    function verifyTeacherPin() {
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function verifyTeacherPin() {
       const val = document.getElementById("pinInput").value.trim();
-      if (val !== TEACHER_PIN) {
+      let ok = false;
+      try { ok = (await sha256Hex("aramdan2026:" + val)) === TEACHER_PIN_HASH; } catch (e) { ok = false; }
+      if (!ok) {
         document.getElementById("pinError").textContent = "PIN 번호가 올바르지 않습니다.";
         return;
       }
@@ -1878,7 +1981,7 @@
           ? "실시간 위치 전송 및 학부모 1:1 문의 답변 권한이 활성화되어 있습니다."
           : "학부모/미리보기 화면으로 접속 중입니다.";
       document.getElementById("switchTeacherBtn").style.display =
-        currentUser.role === "teacher" ? "none" : "block";
+        (currentUser.role === "teacher" || !IS_TEACHER_URL) ? "none" : "block";
       document.getElementById("accountSheet").classList.add("open");
     }
 
@@ -2122,7 +2225,7 @@
       btn.disabled = true;
       btn.textContent = "전송 중...";
       try {
-        await apiFetch("/inquiries", {
+        await apiFetch(`/inquiries/${studentKey(currentUser.name)}`, {
           method: "POST",
           body: JSON.stringify(record)
         });
@@ -2152,8 +2255,13 @@
         return;
       }
 
+      const target = (campData.inquiries || []).find(i => i.id === inqId);
+      if (!target || !target._path) {
+        showToast("문의를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.");
+        return;
+      }
       try {
-        await apiFetch(`/inquiries/${inqId}`, {
+        await apiFetch(target._path, {
           method: "PATCH",
           body: JSON.stringify({
             reply: replyText,
@@ -2339,7 +2447,13 @@
     }
 
     // Boot
+    if (IS_TEACHER_URL) {
+      document.getElementById("teacherEntryBtn").style.display = "block";
+    }
     restoreSession();
+    if (IS_TEACHER_URL && !currentUser) {
+      openPinModal();
+    }
   </script>
 </body>
 </html>
