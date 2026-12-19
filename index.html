@@ -8,11 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="강북초 아람단 캠프" />
   <title>2026 강북초 아람단 Happy&amp;Dream 겨울캠프</title>
+  <!-- Build: 2026-12-19 v2.0 HTTPS -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233182F6'/%3E%3Cpath d='M32 14 L46 44 H18 Z' fill='%23FFFFFF' opacity='0.95'/%3E%3Ccircle cx='32' cy='27' r='4' fill='%233182F6'/%3E%3C/svg%3E" />
-
-  <!-- Firebase Compat SDK (실시간 위치·1:1 문의 동기화용) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <style>
     :root {
@@ -72,7 +69,7 @@
       position: fixed;
       top: calc(12px + var(--safe-top));
       left: 50%;
-      transform: translateX(-50%) translateY(-140%);
+      transform: translateX(-50%) translateY(-150%);
       width: calc(100% - 28px);
       max-width: 448px;
       z-index: 200;
@@ -213,10 +210,11 @@
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
     .btn-toss:active { transform: scale(0.985); }
+    .btn-toss:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-toss.primary {
       background: var(--blue);
@@ -229,6 +227,11 @@
     .btn-toss.soft {
       background: var(--bg);
       color: var(--text-sub);
+    }
+
+    .btn-toss.danger {
+      background: var(--red-soft);
+      color: var(--red);
     }
 
     .login-info-card {
@@ -265,6 +268,13 @@
       text-underline-offset: 4px;
     }
 
+    .version-foot {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
     /* ========================
        MAIN APP SHELL
        ======================== */
@@ -281,7 +291,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(242, 244, 246, 0.88);
+      background: rgba(242, 244, 246, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       padding: calc(12px + var(--safe-top)) 18px 12px;
@@ -312,6 +322,36 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .refresh-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .refresh-pill.spin {
+      animation: spin360 0.6s linear;
+    }
+
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .user-pill {
@@ -525,7 +565,7 @@
 
     .j-step.current .j-label { color: var(--blue); }
 
-    /* STATUS GREEN CARD (사전 안전지도 완료) */
+    /* STATUS GREEN CARD */
     .done-banner {
       background: var(--green-soft);
       border-radius: 20px;
@@ -660,7 +700,7 @@
     .circle-action.call { background: var(--blue-soft); color: var(--blue); }
     .circle-action.sms { background: var(--bg); color: var(--text-sub); }
 
-    /* SEGMENTED CONTROL (APPLE STYLE) */
+    /* SEGMENTED CONTROL */
     .segmented {
       background: #E5E8EB;
       padding: 4px;
@@ -978,7 +1018,22 @@
     }
 
     .sync-pill.live { background: var(--green-soft); color: #066C48; }
-    .sync-pill.local { background: var(--amber-soft); color: #925500; }
+    .sync-pill.warn { background: var(--amber-soft); color: #925500; }
+    .sync-pill.err { background: var(--red-soft); color: var(--red); }
+
+    .error-banner {
+      display: none;
+      background: var(--red-soft);
+      color: #B42318;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .error-banner.show { display: block; }
 
     /* BOTTOM NAVIGATION */
     .bottom-bar {
@@ -1046,7 +1101,7 @@
 
     .unread-badge.show { display: flex; }
 
-    /* MODAL (PIN / LOGOUT) */
+    /* MODAL */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -1098,6 +1153,9 @@
       transition: all 0.2s ease;
       z-index: 180;
       white-space: nowrap;
+      max-width: calc(100% - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast.show {
@@ -1156,6 +1214,7 @@
         <button type="button" class="teacher-entry-btn" onclick="openPinModal()">
           🔒 지도교사 모드로 입장 (위치 전송 · 문의 답변)
         </button>
+        <div class="version-foot">강북초 아람단 실시간 연동 v2.0 (HTTPS)</div>
       </div>
     </section>
 
@@ -1167,14 +1226,22 @@
         <div class="header-left">
           <div class="header-sub">
             <span>강북초 아람단 · 7호차</span>
-            <span id="headerSyncDot"></span>
+            <span id="headerSyncDot" style="color:var(--amber);">● 연결 중</span>
           </div>
           <div class="header-title">Happy&amp;Dream 겨울캠프</div>
         </div>
-        <button class="user-pill" id="userPill" onclick="openAccountSheet()">
-          <span id="userPillText">학생</span>
-        </button>
+        <div class="header-right">
+          <button type="button" class="refresh-pill" id="refreshBtn" onclick="manualRefresh()" title="새로고침">↻</button>
+          <button type="button" class="user-pill" id="userPill" onclick="openAccountSheet()">
+            <span id="userPillText">학생</span>
+          </button>
+        </div>
       </header>
+
+      <!-- Global Sync Error Notice (only shown if Firebase fails) -->
+      <div style="padding: 0 16px;">
+        <div class="error-banner" id="syncErrorBanner"></div>
+      </div>
 
       <!-- TAB: HOME (LIVE STATUS) -->
       <main id="pane-home" class="tab-pane active">
@@ -1183,11 +1250,11 @@
             <span class="live-pill"><span class="pulse-dot"></span> 실시간 현황</span>
             <span class="live-updated" id="liveTime">업데이트 대기</span>
           </div>
-          <h2 class="live-place" id="livePlace">출발 준비 중 (강북초)</h2>
+          <h2 class="live-place" id="livePlace">출발 준비 중 (대구강북초 정문)</h2>
           <p class="live-msg" id="liveMsg">12월 27일(일) 아침 07:40까지 학교 정문 앞으로 모여주세요. 출발 후 실시간 위치를 계속 안내해 드립니다.</p>
           <div class="live-actions">
             <a class="live-btn blue" id="liveMapBtn" href="https://www.google.com/maps/search/?api=1&query=대구강북초등학교" target="_blank" rel="noopener noreferrer">🗺️ 지도에서 보기</a>
-            <button class="live-btn glass" onclick="switchTab('inquiry')">💬 선생님께 문의</button>
+            <button type="button" class="live-btn glass" onclick="switchTab('inquiry')">💬 선생님께 문의</button>
           </div>
         </section>
 
@@ -1195,7 +1262,7 @@
         <div class="card" style="padding:18px 16px;">
           <div class="card-header" style="margin-bottom:10px;">
             <h3 class="card-title" style="font-size:15px;">🚌 2박 3일 여정 현황</h3>
-            <span id="journeyDayBadge" style="font-size:12px; font-weight:800; color:var(--blue); background:var(--blue-soft); padding:4px 10px; border-radius:999px;">출발 전</span>
+            <span id="journeyDayBadge" style="font-size:12px; font-weight:800; color:var(--blue); background:var(--blue-soft); padding:4px 10px; border-radius:999px;">1일차 (12/27)</span>
           </div>
           <div class="journey-wrap" id="journeyBar"></div>
         </div>
@@ -1235,9 +1302,9 @@
       <!-- TAB: SCHEDULE -->
       <main id="pane-schedule" class="tab-pane">
         <div class="segmented" id="daySegment">
-          <button class="seg-btn active" onclick="selectSchedDay(0)">1일차 (27일)</button>
-          <button class="seg-btn" onclick="selectSchedDay(1)">2일차 (28일)</button>
-          <button class="seg-btn" onclick="selectSchedDay(2)">3일차 (29일)</button>
+          <button type="button" class="seg-btn active" onclick="selectSchedDay(0)">1일차 (27일)</button>
+          <button type="button" class="seg-btn" onclick="selectSchedDay(1)">2일차 (28일)</button>
+          <button type="button" class="seg-btn" onclick="selectSchedDay(2)">3일차 (29일)</button>
         </div>
 
         <div class="card" id="schedCard"></div>
@@ -1286,7 +1353,7 @@
 
       <!-- TAB: 1:1 INQUIRY -->
       <main id="pane-inquiry" class="tab-pane">
-        <!-- Parent Write Box (Hidden in Teacher Mode) -->
+        <!-- Parent Write Box -->
         <div class="card" id="parentInqComposer">
           <div class="card-header" style="margin-bottom:8px;">
             <h3 class="card-title">💬 선생님께 1:1 비공개 문의</h3>
@@ -1296,32 +1363,32 @@
             복용 약, 멀미, 컨디션 등 궁금한 점을 남겨주시면 <strong>박홍균 선생님과 본인만</strong> 볼 수 있으며 휴식·이동 시간에 답변드립니다.
           </p>
           <textarea id="inqInput" class="textarea-toss" placeholder="예: 점심 식사 후 감기약 복용 부탁드립니다. / 아이 컨디션은 괜찮은가요?"></textarea>
-          <button type="button" class="btn-toss primary" style="margin-top:10px;" onclick="submitInquiry()">선생님께 전송하기</button>
+          <button type="button" class="btn-toss primary" id="inqSubmitBtn" style="margin-top:10px;" onclick="submitInquiry()">선생님께 전송하기</button>
         </div>
 
-        <!-- Teacher Inquiry Header (Only in Teacher Mode) -->
+        <!-- Teacher Inquiry Header -->
         <div class="card" id="teacherInqHeader" style="display:none; background:#191F28; color:#fff;">
           <div class="card-header" style="margin-bottom:6px;">
             <h3 class="card-title" style="color:#fff;">📩 학부모 1:1 문의함</h3>
             <span id="teacherUnansweredPill" style="font-size:12px; font-weight:800; background:var(--red); color:#fff; padding:4px 10px; border-radius:999px;">미답변 0건</span>
           </div>
           <p style="margin:0; font-size:13px; color:rgba(255,255,255,0.78);">
-            미답변 문의가 맨 위에 표시됩니다. 빠른 답변 버튼을 눌러 3초 만에 답장해 보세요.
+            3초마다 자동으로 새 문의를 불러옵니다. 미답변 문의가 맨 위에 표시됩니다.
           </p>
         </div>
 
         <div id="inquiryList"></div>
       </main>
 
-      <!-- TAB: TEACHER ADMIN (Only visible in Teacher Mode) -->
+      <!-- TAB: TEACHER ADMIN -->
       <main id="pane-admin" class="tab-pane">
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">📡 실시간 위치 · 현황 전송</h3>
-            <span class="sync-pill local" id="adminSyncBadge">미리보기 모드</span>
+            <span class="sync-pill warn" id="adminSyncBadge">연결 확인 중...</span>
           </div>
           <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">
-            거점을 고르거나 한 줄 안내를 입력해 전송하면, 학부모님 화면에 실시간 위치와 알림 배너가 바로 뜹니다.
+            거점을 고른 뒤 아래 <strong>[학부모에게 전송]</strong> 버튼을 누르면 모든 학부모 화면에 3초 안에 반영됩니다.
           </p>
 
           <div class="spot-grid" id="spotGrid"></div>
@@ -1334,7 +1401,7 @@
 
           <div style="display:flex; gap:8px; margin-top:10px;">
             <button type="button" class="btn-toss soft" style="flex:1; padding:13px; font-size:14px;" onclick="attachCurrentGPS()">📍 내 GPS 1회 첨부</button>
-            <button type="button" class="btn-toss primary" style="flex:1.4; margin-top:0; padding:13px; font-size:14.5px;" onclick="broadcastLocation()">학부모에게 전송</button>
+            <button type="button" class="btn-toss primary" id="broadcastBtn" style="flex:1.4; margin-top:0; padding:13px; font-size:14.5px;" onclick="broadcastLocation()">학부모에게 전송</button>
           </div>
           <div id="gpsStatus" style="font-size:12px; color:var(--blue); font-weight:700; margin-top:8px;"></div>
         </div>
@@ -1343,28 +1410,36 @@
           <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">👥 참가 단원 명단 (강북초 12명)</div>
           <div style="font-size:12.5px; color:var(--text-sub); line-height:1.7;" id="adminRosterList"></div>
         </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">🧹 학부모 공유 전 테스트 데이터 초기화</div>
+          <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-sub);">
+            시연하면서 보낸 테스트 위치 기록과 1:1 문의를 한 번에 비우고 '출발 준비 중' 상태로 초기화합니다.
+          </p>
+          <button type="button" class="btn-toss danger" style="padding:12px; font-size:13.5px;" onclick="resetAllCampData()">🗑️ 테스트 기록 전체 초기화</button>
+        </div>
       </main>
 
       <!-- BOTTOM NAVIGATION BAR -->
       <nav class="bottom-bar" id="bottomBar">
-        <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
           <svg viewBox="0 0 24 24"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
           <span>실시간</span>
         </button>
-        <button class="nav-item" data-tab="schedule" onclick="switchTab('schedule')">
+        <button type="button" class="nav-item" data-tab="schedule" onclick="switchTab('schedule')">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>일정표</span>
         </button>
-        <button class="nav-item" data-tab="prep" onclick="switchTab('prep')">
+        <button type="button" class="nav-item" data-tab="prep" onclick="switchTab('prep')">
           <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>준비물</span>
         </button>
-        <button class="nav-item" data-tab="inquiry" onclick="switchTab('inquiry')">
+        <button type="button" class="nav-item" data-tab="inquiry" onclick="switchTab('inquiry')">
           <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
           <span>1:1 문의</span>
           <span class="unread-badge" id="inqBadge">0</span>
         </button>
-        <button class="nav-item" data-tab="admin" id="adminNavBtn" style="display:none;" onclick="switchTab('admin')">
+        <button type="button" class="nav-item" data-tab="admin" id="adminNavBtn" style="display:none;" onclick="switchTab('admin')">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>교사관리</span>
         </button>
@@ -1405,25 +1480,13 @@
 
   <script>
     // =========================================================================
-    // 🔥 [중요] Firebase 실시간 연동 설정 (아래 6줄만 채우면 실시간 동기화 자동 ON!)
-    // 비워둔 상태에서도 체험/미리보기 모드(로컬 저장)로 완벽하게 작동합니다.
+    // 🔥 Firebase Realtime Database 직접 HTTPS REST API 연동 (외부 SDK 불필요, 100% 방화벽 통과)
     // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
+    const RTDB_BASE = "https://aramdan-2026-default-rtdb.asia-southeast1.firebasedatabase.app/aramdan2026";
+    const TEACHER_PIN = "3730";
+    const POLL_INTERVAL_MS = 3000;
 
-    const TEACHER_PIN = "3730"; // 학교 연동번호 뒤 4자리
-    const DB_ROOT = "aramdan2026";
-
-    // =========================================================================
     // 참가 단원 명단 (개인 연락처 미포함) + 박홍균 선생님 미리보기 입장 허용
-    // =========================================================================
     const ROSTER = [
       { name: "손지원", gradeClass: "4학년 1반" },
       { name: "이가율", gradeClass: "5학년 3반" },
@@ -1445,7 +1508,6 @@
 
     const JOURNEY_STEPS = ["출발", "금강", "점프", "숙소", "롯데", "국회", "귀가"];
 
-    // 14개 원터치 거점
     const PRESET_SPOTS = [
       { id: "s0", dayIndex: 0, stepIndex: 0, dayLabel: "1일차", title: "강북초 출발 준비", place: "대구강북초등학교 정문", msg: "07:40 학교 정문 집결, 07:45 승차 후 07:50 출발 예정입니다.", q: "대구강북초등학교" },
       { id: "s1", dayIndex: 0, stepIndex: 0, dayLabel: "1일차", title: "7호차 출발 완료", place: "강북초 → 금강휴게소 이동 중", msg: "강북초 12명 모두 안전하게 탑승하여 출발했습니다! 신나게 다녀오겠습니다.", q: "경부고속도로 금강휴게소" },
@@ -1463,7 +1525,6 @@
       { id: "s13", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "강북초 정문 도착 완료", place: "대구강북초등학교 정문", msg: "2박 3일 캠프를 무사히 마치고 강북초 정문에 안전하게 도착했습니다. 감사합니다!", q: "대구강북초등학교" }
     ];
 
-    // 3일 상세 일정표 (PDF 그대로 반영)
     const SCHEDULE_DAYS = [
       {
         label: "첫째날 · 12월 27일(일) · 만남의 날",
@@ -1500,7 +1561,6 @@
       }
     ];
 
-    // 16종 개인 준비물 (PDF 안내장 그대로)
     const PREP_ITEMS = [
       { id: "p1", name: "1일차 점심 매식비 (필수)", hint: "1일차 점심은 고속도로 휴게소에서 각자 해결합니다." },
       { id: "p2", name: "방한복 (패딩 등)", hint: "야외 이동·견학 시 따뜻하게 입을 겉옷" },
@@ -1527,44 +1587,48 @@
       "잠시 후 휴식 시간에 전화드리겠습니다."
     ];
 
-    // =========================================================================
-    // APP STATE & STORAGE
-    // =========================================================================
-    const LOCAL_USER_KEY = "aramdan2026_session_v1";
-    const LOCAL_PREP_KEY = "aramdan2026_prep_v1";
-    const LOCAL_DATA_KEY = "aramdan2026_data_v1";
+    const DEFAULT_STATUS = {
+      spotId: "s0",
+      dayIndex: 0,
+      stepIndex: 0,
+      placeName: "출발 준비 중 (대구강북초 정문)",
+      message: "12월 27일(일) 아침 07:40까지 학교 정문 앞으로 모여주세요. 출발 후 실시간 위치를 계속 안내해 드립니다.",
+      updatedAt: 0,
+      timeStr: "출발 전 안내",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=대구강북초등학교"
+    };
 
-    let db = null;
-    let isFirebaseLive = false;
-    let currentUser = null; // { role: 'parent'|'teacher', name, gradeClass, isPreview }
+    const DEFAULT_LOGS = [
+      {
+        placeName: "사전 안전지도 완료",
+        message: "12/22(화) 6학년 3반 사전 안전교육을 마쳤습니다. 27일 아침 7시 40분 정문에서 만나요!",
+        timeStr: "12/22 완료",
+        timestamp: 1
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const LOCAL_USER_KEY = "aramdan2026_session_v2";
+    const LOCAL_PREP_KEY = "aramdan2026_prep_v1";
+
+    let currentUser = null;
     let activeTab = "home";
     let activeSchedDay = 0;
     let selectedSpotId = "s0";
     let pendingGps = null;
-    let initialLoadDone = false;
-    let lastKnownStatusTs = 0;
-    let lastKnownInqCount = 0;
-    let lastKnownReplyHash = "";
+    let hasFetchedOnce = false;
+    let isFetching = false;
+    let pollTimer = null;
+
+    let lastStatusTs = 0;
+    let lastInqIds = new Set();
+    let lastReplySig = "";
 
     let campData = {
-      status: {
-        spotId: "s0",
-        dayIndex: 0,
-        stepIndex: 0,
-        placeName: "출발 준비 중 (대구강북초 정문)",
-        message: "12월 27일(일) 아침 07:40까지 학교 정문 앞으로 모여주세요. 출발 후 실시간 위치를 계속 안내해 드립니다.",
-        updatedAt: Date.now(),
-        timeStr: "출발 전 안내",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=대구강북초등학교"
-      },
-      logs: [
-        {
-          placeName: "사전 안전지도 완료",
-          message: "12/22(화) 6학년 3반 사전 안전교육을 마쳤습니다. 27일 아침 7시 40분 정문에서 만나요!",
-          timeStr: "12/22 완료",
-          timestamp: 1
-        }
-      ],
+      status: { ...DEFAULT_STATUS },
+      logs: [...DEFAULT_LOGS],
       inquiries: []
     };
 
@@ -1574,116 +1638,141 @@
     } catch (e) {}
 
     // =========================================================================
-    // INIT FIREBASE OR LOCAL FALLBACK
+    // FIREBASE REST API ENGINE (GET / PUT / POST / PATCH / DELETE)
     // =========================================================================
-    function initDataLayer() {
-      const hasConfig = FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.databaseURL.startsWith("http");
-      if (hasConfig && typeof firebase !== "undefined") {
-        try {
-          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-          db = firebase.database();
-          isFirebaseLive = true;
-          bindFirebaseListeners();
-        } catch (err) {
-          console.error("Firebase init error:", err);
-          isFirebaseLive = false;
-          loadLocalCampData();
-        }
-      } else {
-        isFirebaseLive = false;
-        loadLocalCampData();
+    async function apiFetch(path, options = {}) {
+      const url = `${RTDB_BASE}${path}.json`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} ${errText}`);
       }
-      updateSyncUI();
+      return res.json();
     }
 
-    function loadLocalCampData() {
+    async function syncFromServer(isManual = false) {
+      if (isFetching) return;
+      isFetching = true;
       try {
-        const saved = localStorage.getItem(LOCAL_DATA_KEY);
-        if (saved) campData = JSON.parse(saved);
-      } catch (e) {}
-      initialLoadDone = true;
-      renderAll();
-    }
+        const data = await apiFetch("");
+        setSyncStatus("live");
 
-    function saveLocalCampData() {
-      try {
-        localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(campData));
-      } catch (e) {}
-    }
-
-    function bindFirebaseListeners() {
-      db.ref(`${DB_ROOT}/status`).on("value", (snap) => {
-        const val = snap.val();
-        if (val) {
-          const isNewUpdate = initialLoadDone && val.updatedAt && val.updatedAt !== lastKnownStatusTs;
-          lastKnownStatusTs = val.updatedAt || 0;
-          campData.status = val;
-          renderHome();
-          renderSchedule();
-          if (isNewUpdate && currentUser && currentUser.role === "parent") {
-            showPushBanner("📍 실시간 위치 알림", `${val.placeName} · ${val.message}`);
-          }
-        }
-      });
-
-      db.ref(`${DB_ROOT}/logs`).limitToLast(30).on("value", (snap) => {
-        const val = snap.val();
-        if (val) {
-          const arr = Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          campData.logs = arr;
-          renderHome();
-        }
-      });
-
-      db.ref(`${DB_ROOT}/inquiries`).on("value", (snap) => {
-        const val = snap.val();
-        const list = val
-          ? Object.entries(val).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        const newStatus = (data && data.status) ? data.status : { ...DEFAULT_STATUS };
+        const newLogs = (data && data.logs)
+          ? Object.values(data.logs).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+          : [...DEFAULT_LOGS];
+        const newInqs = (data && data.inquiries)
+          ? Object.entries(data.inquiries)
+              .map(([k, v]) => ({ ...v, id: k }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
           : [];
 
-        // Detect new inquiry for teacher OR new reply for parent
-        if (initialLoadDone && currentUser) {
-          if (currentUser.role === "teacher" && list.length > lastKnownInqCount) {
-            const newest = list[0];
-            if (newest && !newest.reply) {
-              showPushBanner("💬 새 1:1 문의 도착", `${newest.studentName}(${newest.gradeClass}): ${newest.question}`, "💬");
+        // Trigger notifications on real updates (after initial load)
+        if (hasFetchedOnce && currentUser) {
+          // 1) Location update -> notify parent
+          if (newStatus.updatedAt && newStatus.updatedAt !== lastStatusTs && currentUser.role === "parent") {
+            showPushBanner("📍 실시간 위치 알림", `${newStatus.placeName} · ${newStatus.message}`, "📍");
+          }
+          // 2) New inquiry -> notify teacher
+          if (currentUser.role === "teacher") {
+            const newlyArrived = newInqs.find(i => !lastInqIds.has(i.id) && !i.reply);
+            if (newlyArrived) {
+              showPushBanner("💬 새 1:1 문의 도착", `${newlyArrived.studentName}(${newlyArrived.gradeClass}): ${newlyArrived.question}`, "💬");
             }
           }
+          // 3) New teacher reply -> notify parent
           if (currentUser.role === "parent") {
-            const myReplied = list.filter(i => i.studentName === currentUser.name && i.reply);
-            const hash = myReplied.map(i => i.id + ":" + i.repliedAt).join("|");
-            if (hash !== lastKnownReplyHash && myReplied.length > 0) {
+            const myReplied = newInqs.filter(i => i.studentName === currentUser.name && i.reply);
+            const sig = myReplied.map(i => `${i.id}:${i.repliedAt}`).join("|");
+            if (sig && sig !== lastReplySig) {
               showPushBanner("💌 선생님 답변 도착", `박홍균 선생님: ${myReplied[0].reply}`, "💌");
             }
-            lastKnownReplyHash = hash;
+            lastReplySig = sig;
           }
         } else if (currentUser && currentUser.role === "parent") {
-          const myReplied = list.filter(i => i.studentName === currentUser.name && i.reply);
-          lastKnownReplyHash = myReplied.map(i => i.id + ":" + i.repliedAt).join("|");
+          const myReplied = newInqs.filter(i => i.studentName === currentUser.name && i.reply);
+          lastReplySig = myReplied.map(i => `${i.id}:${i.repliedAt}`).join("|");
         }
 
-        lastKnownInqCount = list.length;
-        campData.inquiries = list;
-        initialLoadDone = true;
-        renderInquiries();
-      });
+        lastStatusTs = newStatus.updatedAt || 0;
+        lastInqIds = new Set(newInqs.map(i => i.id));
 
-      // Fallback timer in case DB is completely empty on first launch
-      setTimeout(() => { initialLoadDone = true; }, 1200);
+        const prevInqSig = JSON.stringify(campData.inquiries);
+        campData.status = newStatus;
+        campData.logs = newLogs;
+        campData.inquiries = newInqs;
+        hasFetchedOnce = true;
+
+        renderHome();
+        renderSchedule();
+
+        // Avoid wiping teacher's active typing inside reply input if inquiries didn't change
+        const activeEl = document.activeElement;
+        const isTypingReply = activeEl && activeEl.id && activeEl.id.startsWith("reply_input_");
+        if (!isTypingReply || prevInqSig !== JSON.stringify(newInqs)) {
+          renderInquiries();
+        }
+
+        if (isManual) showToast("최신 현황을 불러왔습니다.");
+      } catch (err) {
+        console.error("Sync error:", err);
+        setSyncStatus("err", err.message);
+        if (isManual) showToast("서버 연결에 실패했습니다. 네트워크를 확인해 주세요.");
+      } finally {
+        isFetching = false;
+      }
     }
 
-    function updateSyncUI() {
-      const badge = document.getElementById("adminSyncBadge");
+    function setSyncStatus(state, errMsg = "") {
       const dot = document.getElementById("headerSyncDot");
-      if (isFirebaseLive) {
-        badge.textContent = "🟢 Firebase 실시간 연결됨";
-        badge.className = "sync-pill live";
+      const badge = document.getElementById("adminSyncBadge");
+      const banner = document.getElementById("syncErrorBanner");
+
+      if (state === "live") {
         dot.innerHTML = `<span style="color:var(--green);">● LIVE</span>`;
-      } else {
-        badge.textContent = "🟡 미리보기 모드 (로컬)";
-        badge.className = "sync-pill local";
-        dot.innerHTML = "";
+        badge.textContent = "🟢 서버 실시간 연결됨";
+        badge.className = "sync-pill live";
+        banner.classList.remove("show");
+      } else if (state === "err") {
+        dot.innerHTML = `<span style="color:var(--red);">● 연결 오류</span>`;
+        badge.textContent = "🔴 서버 연결 실패";
+        badge.className = "sync-pill err";
+        banner.textContent = `⚠️ 실시간 서버 연결 오류 (${errMsg}). Firebase 규칙(.read/.write) 또는 인터넷 연결을 확인해 주세요.`;
+        banner.classList.add("show");
       }
+    }
+
+    function startPolling() {
+      stopPolling();
+      syncFromServer(false);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          syncFromServer(false);
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUser) {
+        syncFromServer(false);
+      }
+    });
+
+    function manualRefresh() {
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.remove("spin");
+      void btn.offsetWidth;
+      btn.classList.add("spin");
+      syncFromServer(true);
     }
 
     // =========================================================================
@@ -1707,7 +1796,7 @@
       errEl.textContent = "";
 
       const student = ROSTER.find(s => s.name === raw);
-      const preview = TEACHER_PREVIEW_USERS.find(t => t.name === raw || (raw === t.name + "선생님"));
+      const preview = TEACHER_PREVIEW_USERS.find(t => t.name === raw || raw === t.name + "선생님");
 
       if (student) {
         currentUser = { role: "parent", name: student.name, gradeClass: student.gradeClass, isPreview: false };
@@ -1719,6 +1808,7 @@
       }
 
       localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+      hasFetchedOnce = false;
       enterApp();
       showToast(`${currentUser.name} ${currentUser.isPreview ? "선생님(미리보기)" : "학생"} 화면으로 입장했습니다.`);
     });
@@ -1742,6 +1832,7 @@
       }
       currentUser = { role: "teacher", name: "박홍균", gradeClass: "지도교사 관리자" };
       localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+      hasFetchedOnce = false;
       closePinModal();
       enterApp();
       switchTab("admin");
@@ -1774,6 +1865,7 @@
       }
       renderAll();
       switchTab(activeTab);
+      startPolling();
     }
 
     function openAccountSheet() {
@@ -1796,9 +1888,11 @@
 
     function logoutUser() {
       closeAccountSheet();
+      stopPolling();
       localStorage.removeItem(LOCAL_USER_KEY);
       currentUser = null;
       activeTab = "home";
+      hasFetchedOnce = false;
       document.getElementById("mainShell").classList.remove("visible");
       document.getElementById("loginScreen").style.display = "flex";
       document.getElementById("studentNameInput").value = "";
@@ -1815,6 +1909,9 @@
       const pane = document.getElementById(`pane-${tab}`);
       if (pane) pane.classList.add("active");
       window.scrollTo({ top: 0, behavior: "instant" });
+      if (currentUser && (tab === "home" || tab === "inquiry")) {
+        syncFromServer(false);
+      }
     }
 
     // =========================================================================
@@ -1829,8 +1926,8 @@
     }
 
     function renderHome() {
-      const st = campData.status || {};
-      document.getElementById("livePlace").textContent = st.placeName || "출발 준비 중";
+      const st = campData.status || DEFAULT_STATUS;
+      document.getElementById("livePlace").textContent = st.placeName || DEFAULT_STATUS.placeName;
       document.getElementById("liveMsg").textContent = st.message || "";
       document.getElementById("liveTime").textContent = st.timeStr || "방금 전";
       document.getElementById("liveMapBtn").href =
@@ -1850,7 +1947,7 @@
         `;
       }).join("");
 
-      const logs = campData.logs || [];
+      const logs = campData.logs || DEFAULT_LOGS;
       document.getElementById("logCount").textContent = `총 ${logs.length}건`;
       document.getElementById("logList").innerHTML = logs.map(l => `
         <div class="log-item">
@@ -1941,7 +2038,6 @@
         badge.classList.remove("show");
       }
 
-      // Filter: Teacher sees all (unanswered first), Parent sees ONLY their own student's inquiries
       let visible = isTeacher
         ? [...all].sort((a, b) => {
             if (!!a.reply !== !!b.reply) return a.reply ? 1 : -1;
@@ -2002,8 +2098,9 @@
       }).join("");
     }
 
-    function submitInquiry() {
+    async function submitInquiry() {
       const input = document.getElementById("inqInput");
+      const btn = document.getElementById("inqSubmitBtn");
       const text = input.value.trim();
       if (!text) {
         showToast("문의 내용을 입력해 주세요.");
@@ -2012,7 +2109,6 @@
 
       const now = Date.now();
       const record = {
-        id: "inq_" + now,
         studentName: currentUser.name,
         gradeClass: currentUser.gradeClass,
         question: text,
@@ -2023,16 +2119,22 @@
         replyTimeStr: ""
       };
 
-      input.value = "";
-      if (isFirebaseLive && db) {
-        db.ref(`${DB_ROOT}/inquiries`).push(record)
-          .then(() => showToast("선생님께 1:1 문의가 전송되었습니다."))
-          .catch(() => showToast("전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."));
-      } else {
-        campData.inquiries.unshift(record);
-        saveLocalCampData();
-        renderInquiries();
-        showToast("선생님께 1:1 문의가 전송되었습니다. (미리보기)");
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
+      try {
+        await apiFetch("/inquiries", {
+          method: "POST",
+          body: JSON.stringify(record)
+        });
+        input.value = "";
+        showToast("선생님께 1:1 문의가 전송되었습니다.");
+        await syncFromServer(false);
+      } catch (err) {
+        console.error(err);
+        showToast(`전송 실패: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "선생님께 전송하기";
       }
     }
 
@@ -2041,7 +2143,7 @@
       if (el) el.value = QUICK_REPLIES[quickIdx];
     }
 
-    function sendTeacherReply(inqId) {
+    async function sendTeacherReply(inqId) {
       const el = document.getElementById(`reply_input_${inqId}`);
       if (!el) return;
       const replyText = el.value.trim();
@@ -2050,30 +2152,25 @@
         return;
       }
 
-      const now = Date.now();
-      const timeStr = formatNowTime();
-
-      if (isFirebaseLive && db) {
-        db.ref(`${DB_ROOT}/inquiries/${inqId}`).update({
-          reply: replyText,
-          repliedAt: now,
-          replyTimeStr: timeStr
-        }).then(() => showToast("학부모님께 답변이 전송되었습니다."));
-      } else {
-        const target = campData.inquiries.find(i => i.id === inqId);
-        if (target) {
-          target.reply = replyText;
-          target.repliedAt = now;
-          target.replyTimeStr = timeStr;
-          saveLocalCampData();
-          renderInquiries();
-          showToast("답변이 저장되었습니다. (미리보기)");
-        }
+      try {
+        await apiFetch(`/inquiries/${inqId}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            reply: replyText,
+            repliedAt: Date.now(),
+            replyTimeStr: formatNowTime()
+          })
+        });
+        showToast("학부모님께 답변이 전송되었습니다.");
+        await syncFromServer(false);
+      } catch (err) {
+        console.error(err);
+        showToast(`답변 저장 실패: ${err.message}`);
       }
     }
 
     // =========================================================================
-    // TEACHER ADMIN: LOCATION BROADCAST
+    // TEACHER ADMIN: LOCATION BROADCAST & RESET
     // =========================================================================
     function renderAdminPanel() {
       document.getElementById("spotGrid").innerHTML = PRESET_SPOTS.map(s => `
@@ -2127,7 +2224,7 @@
       );
     }
 
-    function broadcastLocation() {
+    async function broadcastLocation() {
       const place = document.getElementById("customPlaceInput").value.trim();
       const msg = document.getElementById("customMsgInput").value.trim();
       if (!place || !msg) {
@@ -2135,6 +2232,7 @@
         return;
       }
 
+      const btn = document.getElementById("broadcastBtn");
       const preset = PRESET_SPOTS.find(s => s.id === selectedSpotId) || PRESET_SPOTS[0];
       const now = Date.now();
       const timeStr = formatNowTime();
@@ -2160,26 +2258,37 @@
         timestamp: now
       };
 
-      if (isFirebaseLive && db) {
-        Promise.all([
-          db.ref(`${DB_ROOT}/status`).set(statusPayload),
-          db.ref(`${DB_ROOT}/logs`).push(logPayload)
-        ]).then(() => {
-          pendingGps = null;
-          document.getElementById("gpsStatus").textContent = "";
-          showPushBanner("📡 전송 완료", `${place} 현황이 학부모 화면에 실시간 반영되었습니다.`);
-        }).catch(() => {
-          showToast("Firebase 저장 오류! 데이터베이스 규칙(write: true)을 확인해 주세요.");
-        });
-      } else {
-        campData.status = statusPayload;
-        campData.logs.unshift(logPayload);
-        saveLocalCampData();
-        renderHome();
-        renderSchedule();
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
+      try {
+        await Promise.all([
+          apiFetch("/status", { method: "PUT", body: JSON.stringify(statusPayload) }),
+          apiFetch("/logs", { method: "POST", body: JSON.stringify(logPayload) })
+        ]);
         pendingGps = null;
         document.getElementById("gpsStatus").textContent = "";
-        showPushBanner("📍 위치 업데이트 완료 (미리보기)", `${place} · ${msg}`);
+        showPushBanner("📡 전송 완료", `${place} 현황이 모든 학부모 화면에 실시간 반영되었습니다.`);
+        await syncFromServer(false);
+      } catch (err) {
+        console.error(err);
+        showToast(`전송 오류: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "학부모에게 전송";
+      }
+    }
+
+    async function resetAllCampData() {
+      if (!confirm("테스트로 보낸 모든 위치 기록과 1:1 문의를 초기화할까요?")) return;
+      try {
+        await apiFetch("", { method: "DELETE" });
+        lastStatusTs = 0;
+        lastInqIds = new Set();
+        lastReplySig = "";
+        showToast("모든 테스트 기록이 깔끔하게 초기화되었습니다.");
+        await syncFromServer(false);
+      } catch (err) {
+        showToast(`초기화 실패: ${err.message}`);
       }
     }
 
@@ -2205,7 +2314,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function formatNowTime() {
@@ -2230,7 +2339,6 @@
     }
 
     // Boot
-    initDataLayer();
     restoreSession();
   </script>
 </body>
