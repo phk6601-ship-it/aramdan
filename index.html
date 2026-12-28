@@ -1364,7 +1364,7 @@
           </p>
 
           <div class="spot-grid" id="spotGrid"></div>
-          <button type="button" id="day1Toggle" onclick="toggleDay1()" style="display:none; width:100%; min-height:40px; margin:-4px 0 10px; border:0; background:none; color:var(--text-sub); font-size:13px; font-weight:700; cursor:pointer;"></button>
+          <button type="button" id="pastToggle" onclick="togglePastDays()" style="display:none; width:100%; min-height:40px; margin:-4px 0 10px; border:0; background:none; color:var(--text-sub); font-size:13px; font-weight:700; cursor:pointer;"></button>
 
           <label class="toss-label" for="customPlaceInput">현재 위치명 (직접 수정 가능)</label>
           <input type="text" id="customPlaceInput" class="toss-input" style="padding:12px 14px; font-size:15px; margin-bottom:10px;" placeholder="예: 추풍령휴게소 도착" />
@@ -1688,7 +1688,7 @@
 
         renderHome();
         renderSchedule();
-        if (currentUser && currentUser.role === "teacher") updateDay1Visibility();
+        if (currentUser && currentUser.role === "teacher") updatePastDays();
 
         if (isManual) showToast("최신 현황을 불러왔습니다.");
       } catch (err) {
@@ -2034,37 +2034,45 @@
     // =========================================================================
     // TEACHER ADMIN: LOCATION BROADCAST & RESET
     // =========================================================================
-    // 1일차가 끝나면(취침 전송, 2일차 시작, 또는 28일 새벽 5시) 1일차 버튼을 숨김
-    let day1Hidden = false;
-    let day1ShowAnyway = false;
-    const DAY1_END = Date.parse("2026-12-28T05:00:00+09:00");
+    // 하루가 끝나면(취침 전송, 다음 날 버튼 전송, 또는 다음 날 새벽 5시) 지난 날 버튼을 숨김
+    let hiddenDays = 0; // 숨긴 날 수: 0=없음, 1=1일차까지, 2=2일차까지
+    let showPastDays = false;
+    const DAY_END = [
+      { lastSpot: "s6b", at: Date.parse("2026-12-28T05:00:00+09:00") },
+      { lastSpot: "s9e", at: Date.parse("2026-12-29T05:00:00+09:00") }
+    ];
     const CAMP_END = Date.parse("2026-12-30T00:00:00+09:00"); // 캠프가 끝날 때까지 초기화 버튼 숨김
 
-    function updateDay1Visibility() {
+    function updatePastDays() {
       const st = campData.status || {};
-      const done = hasFetchedOnce && (st.spotId === "s6b" || st.dayIndex >= 1 || Date.now() >= DAY1_END);
-      if (done === day1Hidden) return;
-      day1Hidden = done;
+      let n = 0;
+      if (hasFetchedOnce) {
+        DAY_END.forEach((d, i) => {
+          if (st.spotId === d.lastSpot || st.dayIndex > i || Date.now() >= d.at) n = i + 1;
+        });
+      }
+      if (n === hiddenDays) return;
+      hiddenDays = n;
       const cur = PRESET_SPOTS.find(s => s.id === selectedSpotId);
       // 방금 보낸 버튼이면 선택을 그대로 둠 (연달아 눌러도 다음 날 소식이 나가지 않게)
-      if (done && !day1ShowAnyway && cur && cur.dayIndex === 0 && cur.id !== st.spotId) {
-        pickSpot(PRESET_SPOTS.find(s => s.dayIndex === 1).id);
+      if (!showPastDays && cur && cur.dayIndex < n && cur.id !== st.spotId) {
+        pickSpot(PRESET_SPOTS.find(s => s.dayIndex === n).id);
       } else {
         renderAdminPanel();
       }
     }
 
-    function toggleDay1() {
-      day1ShowAnyway = !day1ShowAnyway;
+    function togglePastDays() {
+      showPastDays = !showPastDays;
       renderAdminPanel();
     }
 
     function renderAdminPanel() {
       document.getElementById("resetCard").style.display = Date.now() >= CAMP_END ? "" : "none";
-      const day1Btn = document.getElementById("day1Toggle");
-      day1Btn.style.display = day1Hidden ? "" : "none";
-      day1Btn.textContent = day1ShowAnyway ? "1일차 버튼 숨기기" : "1일차 버튼 다시 보기";
-      const visible = PRESET_SPOTS.filter(s => !day1Hidden || day1ShowAnyway || s.dayIndex !== 0);
+      const pastBtn = document.getElementById("pastToggle");
+      pastBtn.style.display = hiddenDays ? "" : "none";
+      pastBtn.textContent = showPastDays ? "지난 일정 버튼 숨기기" : "지난 일정 버튼 다시 보기";
+      const visible = PRESET_SPOTS.filter(s => showPastDays || s.dayIndex >= hiddenDays);
       document.getElementById("spotGrid").innerHTML = visible.map(s => `
         <button type="button" class="spot-btn ${s.id === selectedSpotId ? "selected" : ""}" onclick="pickSpot('${s.id}')">
           <div class="spot-day">${s.dayLabel}</div>
