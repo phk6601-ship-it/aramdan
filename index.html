@@ -1115,6 +1115,23 @@
 
     .modal-bg.open { display: flex; }
 
+    /* 도착 지연 전체 화면 안내 */
+    .delay-full {
+      position: fixed; inset: 0; z-index: 9000; display: none;
+      flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
+      background: #B42318; color: #fff; word-break: keep-all; overflow-y: auto;
+    }
+    .delay-full.open { display: flex; }
+    .delay-icon { font-size: 56px; line-height: 1; margin-bottom: 18px; }
+    .delay-title { margin: 0 0 16px; font-size: 30px; font-weight: 900; line-height: 1.3; }
+    .delay-msg { margin: 0 0 14px; max-width: 420px; font-size: 20px; font-weight: 700; line-height: 1.6; white-space: pre-line; }
+    .delay-time { font-size: 14px; margin-bottom: 28px; }
+    .delay-ok {
+      width: 100%; max-width: 360px; min-height: 56px; border: 0; border-radius: 16px;
+      background: #fff; color: #B42318; font-size: 18px; font-weight: 800; font-family: inherit; cursor: pointer;
+    }
+
     .bottom-sheet {
       width: 100%;
       max-width: 480px;
@@ -1443,6 +1460,15 @@
       </div>
     </div>
 
+    <!-- 도착 지연 전체 화면 안내 (위치명에 「지연」이 들어가면 학부모 화면에 표시) -->
+    <div class="delay-full" id="delayFull" role="alertdialog" aria-labelledby="delayTitle" aria-describedby="delayMsg">
+      <div class="delay-icon" aria-hidden="true">🚌</div>
+      <h2 class="delay-title" id="delayTitle"></h2>
+      <p class="delay-msg" id="delayMsg"></p>
+      <div class="delay-time" id="delayTime"></div>
+      <button type="button" class="delay-ok" onclick="closeDelayNotice()">확인했습니다</button>
+    </div>
+
     <div class="toast" id="toast">저장되었습니다</div>
   </div>
 
@@ -1515,6 +1541,7 @@
       { id: "s12", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "추풍령휴게소 도착", place: "추풍령휴게소 (하행)", msg: "마지막 휴게소인 추풍령휴게소에 도착해 쉬고 있습니다. 대구 도착 약 30분 전에 다시 알려드리겠습니다.", q: "추풍령휴게소 부산방향" },
       { id: "s12a", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "추풍령에서 대구로 출발", place: "추풍령휴게소 → 대구 이동 중", msg: "마지막 휴식을 마치고 추풍령휴게소에서 대구로 출발했습니다. 도착 약 30분 전에 다시 알려드리겠습니다.", q: "대구강북초등학교" },
       { id: "s12b", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "곧 대구 도착 (30분 전)", place: "곧 대구 도착입니다 (약 30분 전)", msg: "약 30분 뒤 강북초 정문에 도착할 예정입니다. 마중 나오시는 학부모님께서는 시간에 맞춰 정문으로 와 주세요.", q: "대구강북초등학교" },
+      { id: "s12c", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "🚨 도착 지연 (전체 화면)", place: "도착 지연 안내 (약 30분)", msg: "차가 많이 막혀 예상보다 약 30분 늦어지고 있습니다. 오후 6시 40분쯤 강북초 정문에 도착할 예정입니다. 천천히 나와 주세요.", q: "대구강북초등학교" },
       { id: "s13", dayIndex: 2, stepIndex: 6, dayLabel: "3일차", title: "강북초 정문 도착 완료", place: "대구강북초등학교 정문", msg: "2박 3일 캠프를 무사히 마치고 강북초 정문에 안전하게 도착했습니다. 감사합니다!", q: "대구강북초등학교" }
     ];
 
@@ -1561,7 +1588,7 @@
           { time: "이동", title: "망향휴게소 → 추풍령휴게소 이동", sub: "버스 이동", spotIds: ["s11c"] },
           { time: "경유", title: "추풍령휴게소", sub: "마지막 휴식", spotIds: ["s12"] },
           { time: "이동", title: "추풍령휴게소 → 대구 이동", sub: "버스 이동", spotIds: ["s12a"] },
-          { time: "이동", title: "곧 대구 도착", sub: "도착 약 30분 전 안내", spotIds: ["s12b"] },
+          { time: "이동", title: "곧 대구 도착", sub: "도착 약 30분 전 안내", spotIds: ["s12b", "s12c"] },
           { time: "19:00", title: "강북초 정문 도착 · 귀가", sub: "도착 약 30분 전 학생이 부모님께 전화·문자 안내", spotIds: ["s13"] }
         ]
       }
@@ -1692,6 +1719,7 @@
 
         renderHome();
         renderSchedule();
+        renderDelayNotice();
         if (currentUser && currentUser.role === "teacher") updatePastDays();
 
         if (isManual) showToast("최신 현황을 불러왔습니다.");
@@ -1908,6 +1936,7 @@
       activeTab = "home";
       hasFetchedOnce = false;
       document.getElementById("mainShell").classList.remove("visible");
+      document.getElementById("delayFull").classList.remove("open");
       document.getElementById("loginScreen").style.display = "flex";
       document.getElementById("studentNameInput").value = "";
       document.getElementById("loginError").textContent = "";
@@ -1974,6 +2003,24 @@
           </div>
         </div>
       `).join("");
+    }
+
+    let delaySeenTs = 0; // 이 화면에서 「확인했습니다」를 누른 지연 소식의 시각
+    function renderDelayNotice() {
+      const st = campData.status || {};
+      const show = hasFetchedOnce && currentUser && currentUser.role === "parent" &&
+        String(st.placeName || "").includes("지연") && st.updatedAt !== delaySeenTs;
+      if (show) {
+        document.getElementById("delayTitle").textContent = st.placeName;
+        document.getElementById("delayMsg").textContent = st.message || "";
+        document.getElementById("delayTime").textContent = `${st.timeStr || ""} 안내`;
+      }
+      document.getElementById("delayFull").classList.toggle("open", !!show);
+    }
+
+    function closeDelayNotice() {
+      delaySeenTs = (campData.status || {}).updatedAt || 0;
+      renderDelayNotice();
     }
 
     function selectSchedDay(idx) {
