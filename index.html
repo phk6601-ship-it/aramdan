@@ -1396,10 +1396,6 @@
           <div id="gpsStatus" style="font-size:12px; color:var(--blue); font-weight:700; margin-top:8px;"></div>
         </div>
 
-        <div class="card" style="background:var(--surface-soft); border:1px solid var(--border); box-shadow:none;">
-          <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">👥 참가 단원 명단 (강북초 12명)</div>
-          <div style="font-size:12.5px; color:var(--text-sub); line-height:1.7;" id="adminRosterList"></div>
-        </div>
 
         <div class="card" id="resetCard" style="padding:16px; display:none;">
           <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">🧹 학부모 공유 전 테스트 데이터 초기화</div>
@@ -1488,20 +1484,20 @@
       } catch (e) { return false; }
     })();
 
-    // 참가 단원 명단 (개인 연락처 미포함) + 박홍균 선생님 미리보기 입장 허용
-    const ROSTER = [
-      { name: "손지원", gradeClass: "4학년 1반" },
-      { name: "이가율", gradeClass: "5학년 3반" },
-      { name: "이서현", gradeClass: "5학년 3반" },
-      { name: "심해인", gradeClass: "5학년 4반" },
-      { name: "권은후", gradeClass: "6학년 2반" },
-      { name: "윤민혁", gradeClass: "6학년 2반" },
-      { name: "하승호", gradeClass: "6학년 2반" },
-      { name: "송시원", gradeClass: "6학년 3반" },
-      { name: "안초은", gradeClass: "6학년 4반" },
-      { name: "이효주", gradeClass: "6학년 4반" },
-      { name: "한태은", gradeClass: "6학년 4반" },
-      { name: "배하은", gradeClass: "6학년 4반" }
+    // 참가 단원 확인용 값 (이름과 학년·반은 저장하지 않음. PBKDF2-SHA256, 순서 섞음)
+    const ROSTER_HASHES = [
+      "1effeee4bfd51153cb2f9f0006d2d76f95180714a4f35391615f35ca567a7420",
+      "6c1dc43a47dddf68ab71efb503bf3956ef947d75ea3ef50d9551dc0d6b7d6f8a",
+      "7571f1c03181112aa201c96e6418b412320cc49406c4a46f1d075856134e967c",
+      "7c1bd71b26f79bc2648d487efa290d78dfd4bed8ada827088de2b0212600cf75",
+      "898ba4ae61a72ce370f030e90b05f9e4dd1f2b18ec5ecb410c63c28a57f831f7",
+      "8eabaa67654fb86e781c9ce6b25af06f326462d66c37726345b4e0f06bf93938",
+      "994fca7176043a8124084233a899f108d76253ce30c56c48117c0e9f45a45d3a",
+      "aed531a001304616f866eae89fa40b86fdf4dbccdc19adca1bc0d4aa0a5f5c13",
+      "d196ccfed30e2ba36f825f95f2caaaa26df72aed44dd4ccd55e6ba9b1a251f1a",
+      "e3ec3c6781e1bc10be48905581f0eb0ab47c2a789e71ba6c40f87be12a6e222b",
+      "f58020221c45309273598dcd5441cb8ac1e0ad14d1590737a84774563a0b8254",
+      "f9fd5110b17283c5e02e25a380659d21ffd76d8734e6f1e34bbda71b2b6eb275"
     ];
 
     const TEACHER_PREVIEW_USERS = [
@@ -1824,17 +1820,19 @@
       } catch (e) {}
     }
 
-    document.getElementById("loginForm").addEventListener("submit", function (e) {
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const raw = document.getElementById("studentNameInput").value.trim().replace(/\s+/g, "");
       const errEl = document.getElementById("loginError");
       errEl.textContent = "";
 
-      const student = ROSTER.find(s => s.name === raw);
+      let isStudent = false;
+      try { isStudent = ROSTER_HASHES.includes(await rosterHash(raw)); }
+      catch (err) { errEl.textContent = "이름을 확인하지 못했습니다. 크롬이나 사파리에서 다시 열어 주세요."; return; }
       const preview = TEACHER_PREVIEW_USERS.find(t => t.name === raw || raw === t.name + "선생님");
 
-      if (student) {
-        currentUser = { role: "parent", name: student.name, gradeClass: student.gradeClass, isPreview: false };
+      if (isStudent) {
+        currentUser = { role: "parent", name: raw, gradeClass: "", isPreview: false };
       } else if (preview) {
         currentUser = { role: "parent", name: preview.name, gradeClass: preview.gradeClass, isPreview: true };
       } else {
@@ -1862,6 +1860,17 @@
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function rosterHash(name) {
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(name.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("aramdan2026:roster"), iterations: 200000 }, key, 256);
+      return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function userLabel(u) {
+      return u.gradeClass ? `${u.name} (${u.gradeClass})` : `${u.name} 학생`;
     }
 
     async function verifyTeacherPin() {
@@ -1901,7 +1910,7 @@
         pill.classList.remove("teacher");
         pillText.textContent = currentUser.isPreview
           ? `${currentUser.name} 선생님`
-          : `${currentUser.name} (${currentUser.gradeClass})`;
+          : userLabel(currentUser);
         adminNav.style.display = "none";
         if (activeTab === "admin") activeTab = "home";
       }
@@ -1914,7 +1923,7 @@
       document.getElementById("sheetUserName").textContent =
         currentUser.role === "teacher"
           ? "박홍균 지도교사 (관리자)"
-          : `${currentUser.name} (${currentUser.gradeClass})`;
+          : userLabel(currentUser);
       document.getElementById("sheetUserRole").textContent =
         currentUser.role === "teacher"
           ? "실시간 위치 전송 권한이 활성화되어 있습니다."
@@ -2137,9 +2146,6 @@
         document.getElementById("customMsgInput").value = cur.msg;
       }
 
-      document.getElementById("adminRosterList").innerHTML = ROSTER
-        .map((r, i) => `${i + 1}. <strong>${r.name}</strong>(${r.gradeClass})`)
-        .join(" · ");
     }
 
     function pickSpot(id) {
